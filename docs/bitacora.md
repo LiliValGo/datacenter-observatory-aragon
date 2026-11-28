@@ -22,9 +22,9 @@ Traza de las decisiones tomadas durante la concepción del proyecto.
      Athena + dbt-core en Lambda + Step Functions + EventBridge Scheduler.
   3. Presupuesto objetivo < 5 USD/mes; Budgets con alarma a 5 USD como primer deploy.
   4. Datos prohibidos por coste: Glue ETL, SageMaker, Redshift, RDS, ECS 24/7.
-  6. Política de firma: "ingeniera ambiental y especialista en datos", estudio
+  5. Política de firma: "ingeniera ambiental y especialista en datos", estudio
      independiente sin representación de terceros; sin mención a trámites de homologación.
-  7. Orquestación multi-agente aceptada para F1 (conectores en paralelo), con roles
+  6. Orquestación multi-agente aceptada para F1 (conectores en paralelo), con roles
      planner/worker/reviewer según `AGENTS.md`.
 - **Pendientes**: geojson del polígono vía visor INFOSIG; parcelas catastro;
   confirmar centroide (~41.61 N, 0.76 O) con geometría oficial.

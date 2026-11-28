@@ -12,10 +12,10 @@ Campos: id, fuente, qué da, licencia/términos, acceso, frecuencia, costo AWS, 
 | `aragon_od` | Aragón Open Data | Datasets autonómicos (energía, empleo, expedientes) | API/descargas | Abierta | variable | ⬜ |
 | `sentinel2` | Copernicus Sentinel-2 (Open Data en S3, Earth Search) | NDVI / cambio de uso de suelo Acampo Arpal | bucket público (AWS Open Data) | Libre (Copernicus) | ~quincenal | ⬜ |
 | `corine` | CORINE Land Cover | Cambio de uso del suelo 2018→ | Descarga | Libre con atribución | anual | ⬜ |
-| `inaga_docs` | Expedientes INAGA (BOA/INAREIA/) | AAI, EsIA, condiciones, consumos autorizados | BOA público + solicitudes de acceso | Documento administrativo | puntual | ⬜ por solicitar |
-| `piga_diga` | DGA — PIGA/DIGA  | Planos del ámbito, compromisos inversión/empleo | Solicitud de acceso | Documento administrativo | puntual | 🔄 |
-| `ayto_zgz` | Ayuntamiento Zaragoza  | Licencias, urbanización | Solicitud de acceso | Documento administrativo | puntual | 🔄 |
-| `che_concesiones` | CHE  | Concesiones agua, vertidos, volúmenes máximos | Solicitud de acceso | Documento administrativo | puntual | 🔄 |
+| `inaga_docs` | Expedientes INAGA (BOA/INAREIA) | AAI, EsIA, condiciones, consumos autorizados | BOA público + solicitud de acceso administrativa | Documento administrativo | puntual | ⬜ por solicitar |
+| `piga_diga` | DGA — PIGA/DIGA | Planos del ámbito, compromisos inversión/empleo | BOA público + solicitud de acceso administrativa | Documento administrativo | puntual | ⬜ por solicitar |
+| `ayto_zgz` | Ayuntamiento Zaragoza | Licencias, urbanización | Solicitud de acceso administrativa | Documento administrativo | puntual | ⬜ por solicitar |
+| `che_concesiones` | CHE | Concesiones agua, vertidos, volúmenes máximos | Solicitud de acceso administrativa | Documento administrativo | puntual | ⬜ por solicitar |
 
 ## Reglas de citación en el dashboard
 

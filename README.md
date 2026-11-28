@@ -22,7 +22,7 @@ campus CAR (La Cartuja Baja, Zaragoza).
 ├── ingest/            # conectores: ESIOS, AEMET, SAIH-CHE, INE/AOD, Sentinel
 ├── transform/         # dbt-core sobre Athena (silver/gold, indicadores)
 ├── dashboard/         # Next.js + MapLibre + Recharts (QuickSight opcional)
-├── study/             # informe EsIA digital (metodología, matrices, resultados)
+└── study/             # informe EsIA digital (metodología, matrices, resultados)
 ```
 
 ## Principios

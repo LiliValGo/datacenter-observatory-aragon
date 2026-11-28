@@ -36,7 +36,5 @@ data/local/
 
 # OS / editor
 .DS_Store
-Thumbs.db
 .idea/
 .vscode/
-
