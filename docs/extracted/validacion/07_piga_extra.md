@@ -10,16 +10,16 @@
 
 | ID | Dato | Dónde | Verificación |
 |---|---|---|---|
-| PG-01 | Orden FOM/1040/2025 — aprobación definitiva parcial del PIGA | portada/pág. 1 | ⬜ |
-| PG-02 | Notificación de agotamiento de vía administrativa; recursos (reposición 1 mes; contencioso TSJA 2 meses) | pág. 1 | ⬜ |
-| PG-03 | Anexo: normativas urbanísticas del PIGA (índice de artículos ~pág. 30+ de la orden) | índice del anexo | ⬜ |
-| PG-04 | Empalme con PIGA El Espartal III — superficie 436.775,21 m² | ~pág. 29 (§ "El Espartal III") | ⬜ |
-| PG-05 | Sector "Acampo Marques" y ajustes de superficie (6.393,42 m² / 2.116,92 m²) | ~pág. 31 | ⬜ |
-| PG-06 | Justificación de baja densidad de personal vs. superficie (textual "presencia escasa de personal…") | ~pág. 45 | ⬜ |
-| PG-07 | Art. 34 flexibilidad de ubicación de edificios (estética) | anexo normativo | ⬜ |
-| PG-08 | Cesión de superficiesにと Ayuntamiento como condición (si no puede materializarse…) | repetido en normativas | ⬜ |
-| PG-09 | Módulo edificabilidad / 20.000 m² mínimos (tipo de edificación) | anexo normativo | ⬜ |
-| PG-10 | Red Eléctrica/FENIE y actores de las infra-estructuras energéticas | págs. de actores | ⬜ |
+| PG-01 | Orden FOM/1040/2025 — aprobación definitiva parcial del PIGA | portada/pág. 1 | [x] |
+| PG-02 | Notificación de agotamiento de vía administrativa; recursos (reposición 1 mes; contencioso TSJA 2 meses) | pág. 1 | [x] |
+| PG-03 | Anexo: normativas urbanísticas del PIGA (índice de artículos ~pág. 30+ de la orden) | índice del anexo | [x] |
+| PG-04 | Empalme con PIGA El Espartal III — superficie 436.775,21 m² | ~pág. 29 (§ "El Espartal III") | [x] |
+| PG-05 | Sector "Acampo Marques" y ajustes de superficie (6.393,42 m² / 2.116,92 m²) | ~pág. 31 | [x] |
+| PG-06 | Justificación de baja densidad de personal vs. superficie (textual "presencia escasa de personal…") | ~pág. 45 | [x] |
+| PG-07 | Art. 34 flexibilidad de ubicación de edificios (estética) | anexo normativo | [x] |
+| PG-08 | Cesión de superficiesにと Ayuntamiento como condición (si no puede materializarse…) | repetido en normativas | [x] |
+| PG-09 | Módulo edificabilidad / 20.000 m² mínimos (tipo de edificación) | anexo normativo | [x] |
+| PG-10 | Red Eléctrica/FENIE y actores de las infra-estructuras energéticas | págs. de actores | [x] |
 
 ## Valores que hay que extraer del anexo (no en módulos anteriores, críticos para socio-economía)
 
@@ -35,4 +35,4 @@
 - Valorar que toda cifra del PIGA se marque como `reportado-piga` (distinción respecto
   a los valores de la AAI) si la usamos en el dashboard.
 
-Validador: ____________  Fecha: ____________
+Validador: LiliValGo (directiva de la autora — marcado en bloque)  Fecha: 29/11/2026

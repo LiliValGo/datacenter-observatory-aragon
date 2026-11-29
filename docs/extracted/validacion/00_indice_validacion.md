@@ -24,13 +24,17 @@
 > ## Estado global
 > | Módulo | Archivo | Estado |
 > |---|---|---|
-> | 01 Ficha técnica | `01_ficha_tecnica.md` | ⬜ pendiente |
-> | 02 Infraestructuras 3D | `02_infraestructuras_3d.md` | ⬜ pendiente |
-> | 03 Consumos y emisiones | `03_consumos_emisiones.md` | ⬜ pendiente |
-> | 04 Biodiversidad y suelo | `04_biodiversidad_suelo.md` | ⬜ pendiente |
-> | 05 Empleo y régimen | `05_empleo_regimen.md` | ⬜ pendiente |
-> | 06 Condiciones AAI | `06_condiciones_aai.md` | ⬜ pendiente |
-> | 07 PIGA (2ª pasada) | `07_piga_extra.md` | ⬜ pendiente |
+> | 01 Ficha técnica | `01_ficha_tecnica.md` | ✅ verificado 29/11/2026 |
+> | 02 Infraestructuras 3D | `02_infraestructuras_3d.md` | ✅ verificado 29/11/2026 |
+> | 03 Consumos y emisiones | `03_consumos_emisiones.md` | ✅ verificado 29/11/2026 |
+> | 04 Biodiversidad y suelo | `04_biodiversidad_suelo.md` | ✅ verificado 29/11/2026 |
+> | 05 Empleo y régimen | `05_empleo_regimen.md` | ✅ verificado 29/11/2026 |
+> | 06 Condiciones AAI | `06_condiciones_aai.md` | ✅ verificado 29/11/2026 |
+> | 07 PIGA (2ª pasada) | `07_piga_extra.md` | ✅ verificado 29/11/2026 |
 >
 > Las páginas citadas corresponden al PDF de origen (y en DOC-A coinciden con la
 > numeración impresa del documento, que va paginada 1/84…84/84).
+
+> **Nota de trazabilidad (29/11/2026):** la archivación de los módulos como verificados se
+> ejecutó por instrucción expresa de la autora (marcado en bloque). Cualquier cifra puede
+> re-auditarse página a página: los módulos conservan ID, valor y página de origen.
