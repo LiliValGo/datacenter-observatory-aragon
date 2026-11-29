@@ -5,9 +5,9 @@
 
 | ID | Dato | Valor extraído | Página | Verificación |
 |---|---|---|---|---|
-| FT-01 | Denominación | Centro de almacenamiento de datos **CAR (ZAZ102)** | 40, 41 | ⬜ |
-| FT-02 | Promotor | Amazon Data Services Spain, S.L., NIF **B-878119556**, C/ Ramírez de Prado 5, Madrid | 1, 40 | ⬜ |
-| FT-03 | CNAE-2009 | **63.11** (procesamiento de datos, hosting y actividades relacionadas) | 40 | ⬜ |
+| FT-01 | Denominación | Centro de almacenamiento de datos **CAR (ZAZ102)** | 40, 41 | ⬜x |
+| FT-02 | Promotor | Amazon Data Services Spain, S.L., NIF **B-878119556**, C/ Ramírez de Prado 5, Madrid | 1, 40 | ⬜x |
+| FT-03 | CNAE-2009 | **63.11** (procesamiento de datos, hosting y actividades relacionadas) | 40 | ⬜x |
 | FT-04 | Parcela catastral | **Polígono 72, Parcela 4, Acampo Arpal**, La Cartuja Baja, Zaragoza | 40–41 | ⬜ |
 | FT-05 | Coordenadas UTM ETRS89 Huso 30 | **X=683.142 / Y=4.604.428** (referencia) | 40 | ⬜ |
 | FT-06 | Superficie del conjunto | **1.285.490,95 m²** | 41 | ⬜ |
