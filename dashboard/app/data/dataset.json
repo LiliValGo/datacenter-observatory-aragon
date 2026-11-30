@@ -1,0 +1,744 @@
+{
+ "documentos": [
+  {
+   "id": "DOC-A",
+   "alias": "Resolución Inaga DIA+AAI CAR",
+   "archivo": "0906fca3126571af.pdf",
+   "paginas": 84,
+   "fecha_doc": "2026-07-10",
+   "resumen": "DIA y AAI del centro de datos CAR (ZAZ102), exp. INAGA 500301/02/2024/12133"
+  },
+  {
+   "id": "DOC-B",
+   "alias": "Orden PIGA FOM/1040/2025",
+   "archivo": "BRSCGI.pdf",
+   "paginas": 200,
+   "fecha_doc": "2025-08-22",
+   "resumen": "Aprobación definitiva parcial del PIGA 'Ampliación Región AWS Aragón' (BOA 163, 25/08/2025)"
+  },
+  {
+   "id": "DOC-C",
+   "alias": "Anuncio BOA 143",
+   "archivo": "BRSCGI (1).pdf",
+   "paginas": 1,
+   "fecha_doc": "2026-07-27",
+   "resumen": "Extracto BOA de la Resolución Inaga del campus CAR"
+  }
+ ],
+ "indicadores": [
+  {
+   "id": "CO-01",
+   "modulo": "agua",
+   "nombre": "Agua doméstica (red Empresarium)",
+   "valor": "5.311",
+   "valor_num": 5311.0,
+   "unidad": "m3/año",
+   "pagina": 9,
+   "badge": "reported",
+   "contraste_publico": "Ayto. Zaragoza / SAIH",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Caudal máx 4,3 l/s con válvula reguladora"
+  },
+  {
+   "id": "CO-01b",
+   "modulo": "agua",
+   "nombre": "Caudal máx. detracción doméstica",
+   "valor": "4,3",
+   "valor_num": 4.3,
+   "unidad": "l/s",
+   "pagina": 9,
+   "badge": "reported",
+   "contraste_publico": "Ayto. Zaragoza",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Límite de nivel de servicio de red"
+  },
+  {
+   "id": "CO-02",
+   "modulo": "agua",
+   "nombre": "Agua industrial",
+   "valor": "204.697",
+   "valor_num": 204697.0,
+   "unidad": "m3/año",
+   "pagina": 10,
+   "badge": "reported",
+   "contraste_publico": "CHE (Canal Imperial)",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Caudal máx 11,5 l/s; red municipal + toma Canal"
+  },
+  {
+   "id": "CO-02b",
+   "modulo": "agua",
+   "nombre": "Caudal máx. detracción industrial",
+   "valor": "11,5",
+   "valor_num": 11.5,
+   "unidad": "l/s",
+   "pagina": 10,
+   "badge": "reported",
+   "contraste_publico": "Ayto. Zaragoza",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Válvula reguladora obligatoria"
+  },
+  {
+   "id": "CO-03",
+   "modulo": "agua",
+   "nombre": "Balsa de regulación ( Canal Imperial)",
+   "valor": "190.297",
+   "valor_num": 190297.0,
+   "unidad": "m3",
+   "pagina": 20,
+   "badge": "pending",
+   "contraste_publico": "CHE — resolución hidráulica 10/10/2025",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Capacidad referida; ratificar con resolución exterior"
+  },
+  {
+   "id": "CO-13",
+   "modulo": "aire",
+   "nombre": "Escenarios 1–3 calidad del aire",
+   "valor": "sin superaciones",
+   "valor_num": null,
+   "unidad": "—",
+   "pagina": 26,
+   "badge": "reported",
+   "contraste_publico": "RD 102/2011, est. Alagón",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Contribución casi nula"
+  },
+  {
+   "id": "CO-14",
+   "modulo": "aire",
+   "nombre": "Escenario 4 + sinérgico",
+   "valor": "bajo límites",
+   "valor_num": null,
+   "unidad": "—",
+   "pagina": 27,
+   "badge": "reported",
+   "contraste_publico": "RD 102/2011; RN2000 RD 102/2011",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "72 h; NO2 apreciable pero legal"
+  },
+  {
+   "id": "CO-15",
+   "modulo": "aire",
+   "nombre": "Horas/año permisibles (estudio UK)",
+   "valor": "por extraer",
+   "valor_num": null,
+   "unidad": "h/año",
+   "pagina": 26,
+   "badge": "pending",
+   "contraste_publico": "Método UK hipergeométrico",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Extraer cifra literal"
+  },
+  {
+   "id": "BD-01",
+   "modulo": "biodiversidad",
+   "nombre": "HIC prioritario en parcela",
+   "valor": "1520* estepas yesosas",
+   "valor_num": null,
+   "unidad": "—",
+   "pagina": 20,
+   "badge": "reported",
+   "contraste_publico": "MITECO HIC",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Gypsophiletalia; reposición 1:1 (con 6220*)"
+  },
+  {
+   "id": "BD-03",
+   "modulo": "biodiversidad",
+   "nombre": "Alondra ricotí",
+   "valor": "área futura Plan de Conservación",
+   "valor_num": null,
+   "unidad": "—",
+   "pagina": 20,
+   "badge": "reported",
+   "contraste_publico": "Catálogo Especies Amenazadas Aragón",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "En peligro de extinción"
+  },
+  {
+   "id": "BD-06",
+   "modulo": "biodiversidad",
+   "nombre": "LIC RN2000 más próximo",
+   "valor": "ES2430091-1 a 3.439 m",
+   "valor_num": 3439.0,
+   "unidad": "m",
+   "pagina": 20,
+   "badge": "reported",
+   "contraste_publico": "Natura2000 viewer EEA",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Planas y estepas margen derecha Ebro"
+  },
+  {
+   "id": "CO-06",
+   "modulo": "energia",
+   "nombre": "Consumo eléctrico anual",
+   "valor": "3.279,97",
+   "valor_num": 3279.97,
+   "unidad": "GWh/año",
+   "pagina": 51,
+   "badge": "reported",
+   "contraste_publico": "REE ESIOS (demanda Aragón)",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Cifra firmada en la resolución"
+  },
+  {
+   "id": "CO-07",
+   "modulo": "energia",
+   "nombre": "Combustible mantenimiento generadores",
+   "valor": "328",
+   "valor_num": 328.0,
+   "unidad": "m3/año",
+   "pagina": 51,
+   "badge": "reported",
+   "contraste_publico": "PRTR",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Gasóleo + HVO renovable (pruebas)"
+  },
+  {
+   "id": "CO-08",
+   "modulo": "energia",
+   "nombre": "Consumo en emergencia",
+   "valor": "texto pág. 51–52",
+   "valor_num": null,
+   "unidad": "m3/año",
+   "pagina": 51,
+   "badge": "pending",
+   "contraste_publico": "PRTR",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Capturar literal al transcribir"
+  },
+  {
+   "id": "CO-09",
+   "modulo": "energia",
+   "nombre": "Producción FV autoconsumo estimada",
+   "valor": "~8,3",
+   "valor_num": 8.3,
+   "unidad": "GWh/año",
+   "pagina": null,
+   "badge": "modeled",
+   "contraste_publico": "PVGIS EC",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "5.750 kWp; ~1.450 kWh/kWp en Zaragoza"
+  },
+  {
+   "id": "IN-08",
+   "modulo": "energia",
+   "nombre": "Planta FV flotante",
+   "valor": "5.750 kWp (11.656 mód. × 590 Wp)",
+   "valor_num": 5750.0,
+   "unidad": "kWp",
+   "pagina": 41,
+   "badge": "reported",
+   "contraste_publico": "PVGIS",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Sobre reservorios de agua bruta"
+  },
+  {
+   "id": "IN-10",
+   "modulo": "energia",
+   "nombre": "Potencia térmica instalada",
+   "valor": "1.373,82",
+   "valor_num": 1373.82,
+   "unidad": "MWt",
+   "pagina": 40,
+   "badge": "reported",
+   "contraste_publico": "IPPC grupo 1.1.a",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Total grupos de reserva diésel"
+  },
+  {
+   "id": "IN-11",
+   "modulo": "energia",
+   "nombre": "Potencia eléctrica generadores",
+   "valor": "498,76",
+   "valor_num": 498.76,
+   "unidad": "MWe",
+   "pagina": 72,
+   "badge": "reported",
+   "contraste_publico": "—",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Suma de los 118 motores"
+  },
+  {
+   "id": "FT-05",
+   "modulo": "ficha",
+   "nombre": "Coordenadas UTM ETRS89 30N",
+   "valor": "X=683.142, Y=4.604.428",
+   "valor_num": null,
+   "unidad": "UTM m",
+   "pagina": 40,
+   "badge": "reported",
+   "contraste_publico": "Catastro / visor INFOSIG",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Referencia espacial del campus"
+  },
+  {
+   "id": "FT-06",
+   "modulo": "ficha",
+   "nombre": "Superficie del conjunto",
+   "valor": "1.285.490,95",
+   "valor_num": 1285490.95,
+   "unidad": "m2",
+   "pagina": 41,
+   "badge": "reported",
+   "contraste_publico": "Catastro",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Ámbito del centro CAR"
+  },
+  {
+   "id": "FT-07",
+   "modulo": "ficha",
+   "nombre": "Parcela ocupada por CAR",
+   "valor": "167.035",
+   "valor_num": 167035.0,
+   "unidad": "m2",
+   "pagina": 41,
+   "badge": "reported",
+   "contraste_publico": "Catastro",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "151.835 construcciones + 15.200 pavimento"
+  },
+  {
+   "id": "CO-17",
+   "modulo": "residuos",
+   "nombre": "Gestión residuos no peligrosos",
+   "valor": "0,98",
+   "valor_num": 0.98,
+   "unidad": "t/año",
+   "pagina": 22,
+   "badge": "reported",
+   "contraste_publico": "PRTR",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "Corregido desde 9,74 (errata)"
+  },
+  {
+   "id": "CO-10",
+   "modulo": "ruido",
+   "nombre": "Objetivos acústicos (uso industrial)",
+   "valor": "75 día / 65 noche",
+   "valor_num": null,
+   "unidad": "dBA",
+   "pagina": 31,
+   "badge": "reported",
+   "contraste_publico": "RD 1367/2007",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "3 escenarios + sinérgico modelizados"
+  },
+  {
+   "id": "SO-01",
+   "modulo": "socio",
+   "nombre": "Empleo directo",
+   "valor": "210",
+   "valor_num": 210.0,
+   "unidad": "trabajadores",
+   "pagina": 42,
+   "badge": "reported",
+   "contraste_publico": "INE / Aragón OD",
+   "doc_id": "DOC-A",
+   "etiqueta_es": "30 por edificio; 3 turnos 24×365"
+  }
+ ],
+ "infraestructura": [
+  {
+   "id": "IN-01",
+   "elemento_es": "Edificios de datos",
+   "cantidad": "7 (una planta)",
+   "detalle": "A–G; 6 grandes + 1 pequeño (B)",
+   "pagina": 41,
+   "tipo_3d": "extrusion",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-02",
+   "elemento_es": "Edificios de archivo",
+   "cantidad": "2",
+   "detalle": "archivo de datos",
+   "pagina": 41,
+   "tipo_3d": "extrusion",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-03",
+   "elemento_es": "Edificio de control",
+   "cantidad": "1",
+   "detalle": "—",
+   "pagina": 41,
+   "tipo_3d": "extrusion",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-04",
+   "elemento_es": "Planta de tratamiento de agua",
+   "cantidad": "1",
+   "detalle": "pretratamiento + tratamiento",
+   "pagina": 41,
+   "tipo_3d": "extrusion",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-05",
+   "elemento_es": "Garita de seguridad",
+   "cantidad": "1",
+   "detalle": "entrada",
+   "pagina": 41,
+   "tipo_3d": "detail",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-06",
+   "elemento_es": "Subestaciones eléctricas",
+   "cantidad": "2",
+   "detalle": "—",
+   "pagina": 41,
+   "tipo_3d": "extrusion",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-07",
+   "elemento_es": "Reservorios de agua",
+   "cantidad": "2",
+   "detalle": "conducción 4,6 km desde red",
+   "pagina": 42,
+   "tipo_3d": "cylinder",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-09",
+   "elemento_es": "Generadores diésel de reserva",
+   "cantidad": "118",
+   "detalle": "tipo1 2,8MWe×26/ed; tipo2 1MWe; tipo3 880kWe",
+   "pagina": 72,
+   "tipo_3d": "markers",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-12",
+   "elemento_es": "Depósitos de combustible",
+   "cantidad": "belly 18 m³ + 3×677 m³/grandes",
+   "detalle": "doble pared",
+   "pagina": 43,
+   "tipo_3d": "cylinder",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-13",
+   "elemento_es": "Torres/chimeneas",
+   "cantidad": "15 m × 0,6 m (edificios)",
+   "detalle": "PTA 6,3 m × 0,3 m",
+   "pagina": 72,
+   "tipo_3d": "cylinder",
+   "doc_id": "DOC-A"
+  },
+  {
+   "id": "IN-14",
+   "elemento_es": "Aparcamientos",
+   "cantidad": "252 plazas",
+   "detalle": "edificios principales",
+   "pagina": 11,
+   "tipo_3d": "ground",
+   "doc_id": "DOC-A"
+  }
+ ],
+ "fases": [
+  {
+   "id": "F-12",
+   "fecha": "2027-2031",
+   "tipo": "obras",
+   "hito_es": "Obras edificios principales (prensa; confirmar)",
+   "fuente": "prensa"
+  },
+  {
+   "id": "F-13",
+   "fecha": "2031-2036",
+   "tipo": "obras",
+   "hito_es": "Fases complementarias (prensa; confirmar)",
+   "fuente": "prensa"
+  },
+  {
+   "id": "F-03",
+   "fecha": "2024",
+   "tipo": "suelo",
+   "hito_es": "Compra de 147,8 ha a Forestalia (prensa; confirmar)",
+   "fuente": "prensa"
+  },
+  {
+   "id": "F-01",
+   "fecha": "2024-05-22",
+   "tipo": "diga",
+   "hito_es": "Acuerdo DIGA de inversión de interés autonómico/general",
+   "fuente": "BOA"
+  },
+  {
+   "id": "F-02",
+   "fecha": "2024-06-10",
+   "tipo": "diga",
+   "hito_es": "Publicación Orden EEI/579/2024 (BOA 111)",
+   "fuente": "DOC-A p.1"
+  },
+  {
+   "id": "F-04",
+   "fecha": "2024-12-04",
+   "tipo": "piga",
+   "hito_es": "Orden FOM/1517/2024: aprobación inicial PIGA",
+   "fuente": "DOC-A p.3"
+  },
+  {
+   "id": "F-05",
+   "fecha": "2024-12-13",
+   "tipo": "piga",
+   "hito_es": "BOA 241 publica aprobación inicial PIGA",
+   "fuente": "DOC-A"
+  },
+  {
+   "id": "F-06",
+   "fecha": "2025-01-24",
+   "tipo": "informe",
+   "hito_es": "Informe municipal de aguas (Ayto. Zaragoza)",
+   "fuente": "DOC-A p.9"
+  },
+  {
+   "id": "F-07",
+   "fecha": "2025-05-19",
+   "tipo": "informe",
+   "hito_es": "Informe de compatibilidad urbanística (DG Urbanismo)",
+   "fuente": "DOC-A p.10"
+  },
+  {
+   "id": "F-08",
+   "fecha": "2025-08-22",
+   "tipo": "piga",
+   "hito_es": "Orden FOM/1040/2025: aprobación definitiva parcial PIGA",
+   "fuente": "DOC-B"
+  },
+  {
+   "id": "F-09",
+   "fecha": "2025-10-10",
+   "tipo": "agua",
+   "hito_es": "Resolución ambiental infraestructura hidráulica exterior (Inaga)",
+   "fuente": "prensa"
+  },
+  {
+   "id": "F-10",
+   "fecha": "2026-07-10",
+   "tipo": "aai",
+   "hito_es": "DIA + AAI del campus CAR",
+   "fuente": "DOC-A"
+  },
+  {
+   "id": "F-11",
+   "fecha": "2026-07-27",
+   "tipo": "aai",
+   "hito_es": "BOA 143 publica la resolución",
+   "fuente": "DOC-C"
+  }
+ ],
+ "condiciones": [
+  {
+   "id": "C-00",
+   "apartado": "2.0 Condición de PIGA",
+   "pagina": 40,
+   "tipo": "vínculo",
+   "resumen_es": "AAI sujeta a aprobación definitiva del PIGA",
+   "texto_literal": "pendiente de transcripción",
+   "estado": "open"
+  },
+  {
+   "id": "C-01",
+   "apartado": "2.1 Descripción instalación",
+   "pagina": 41,
+   "tipo": "ficha",
+   "resumen_es": "ficha técnica (módulos 01/02)",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  },
+  {
+   "id": "C-02",
+   "apartado": "2.2 Consumos",
+   "pagina": 45,
+   "tipo": "techos",
+   "resumen_es": "techos de agua y contadores; imputación de consumos; llenado de balsa",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  },
+  {
+   "id": "C-03",
+   "apartado": "2.3 Emisiones",
+   "pagina": null,
+   "tipo": "aire",
+   "resumen_es": "mantenimiento de generadores y escenarios",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  },
+  {
+   "id": "C-04",
+   "apartado": "Ruido",
+   "pagina": null,
+   "tipo": "acústica",
+   "resumen_es": "medición periódica y medidas",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  },
+  {
+   "id": "C-05",
+   "apartado": "Vertidos",
+   "pagina": null,
+   "tipo": "agua",
+   "resumen_es": "parámetros + control bimestral",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  },
+  {
+   "id": "C-06",
+   "apartado": "Residuos",
+   "pagina": null,
+   "tipo": "residuos",
+   "resumen_es": "corrección capacidad 0,98 t/año",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  },
+  {
+   "id": "C-07",
+   "apartado": "Situaciones freq./accidentales",
+   "pagina": null,
+   "tipo": "accidents",
+   "resumen_es": "protocolo fugas/vertidos",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  },
+  {
+   "id": "C-08",
+   "apartado": "PVA",
+   "pagina": null,
+   "tipo": "monitoring",
+   "resumen_es": "programa de vigilancia ambiental",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  },
+  {
+   "id": "C-09",
+   "apartado": "Caducidad",
+   "pagina": null,
+   "tipo": "vigencia",
+   "resumen_es": "plazo de la AAI",
+   "texto_literal": "pendiente",
+   "estado": "open"
+  }
+ ],
+ "referencias": [
+  {
+   "indicador_id": "CO-06",
+   "doc_id": "DOC-A",
+   "pagina": 51,
+   "fragmento": "El consumo anual de electricidad para el desarrollo de la actividad es de 3.279,97 GWh/año."
+  },
+  {
+   "indicador_id": "CO-01",
+   "doc_id": "DOC-A",
+   "pagina": 9,
+   "fragmento": "El volumen anual solicitado por la empresa es de 5.311 m3/año"
+  },
+  {
+   "indicador_id": "CO-02",
+   "doc_id": "DOC-A",
+   "pagina": 10,
+   "fragmento": "el volumen anual solicitado es de 204.697 m3"
+  },
+  {
+   "indicador_id": "IN-10",
+   "doc_id": "DOC-A",
+   "pagina": 40,
+   "fragmento": "potencia térmica nominal total de 1.373,82 MWt"
+  },
+  {
+   "indicador_id": "SO-01",
+   "doc_id": "DOC-A",
+   "pagina": 42,
+   "fragmento": "empleará un total de 210 trabajadores (30 por edificio)"
+  },
+  {
+   "indicador_id": "BD-06",
+   "doc_id": "DOC-A",
+   "pagina": 20,
+   "fragmento": "ES2430091-1 LIC-Planas y estepas de la margen derecha del Ebro (a 3439 m)"
+  },
+  {
+   "indicador_id": "FT-05",
+   "doc_id": "DOC-A",
+   "pagina": 40,
+   "fragmento": "X=683.142, Y=4.604.428"
+  }
+ ],
+ "tarjetas": {
+  "comparativas": [
+   {
+    "id": "card_canal",
+    "titulo": "Canal Imperial de Aragón",
+    "a": {
+     "label": "Demanda del proyecto",
+     "valor": "204.697 m³/año",
+     "num": 204697.0
+    },
+    "b": {
+     "label": "Volumen anual aprox. del canal",
+     "valor": "~950 hm³/año",
+     "num": 950000000.0
+    },
+    "pct": 0.022,
+    "badge": "pending",
+    "nota": "Capacidad del canal PENDIENTE de confirmar con CHE. Demanda: AAI pág 10."
+   },
+   {
+    "id": "card_solar",
+    "titulo": "Solar flotante vs consumo total",
+    "a": {
+     "label": "Generación FV estimada (modelado)",
+     "valor": "~8,3 GWh/año",
+     "num": 8.3
+    },
+    "b": {
+     "label": "Consumo eléctrico del proyecto",
+     "valor": "3.279,97 GWh/año",
+     "num": 3279.97
+    },
+    "pct": 0.25,
+    "badge": "modeled",
+    "nota": "PVGIS ~1.450 kWh/kWp, 5.750 kWp (AAI pág 41). Consumo: AAI pág 51."
+   },
+   {
+    "id": "card_red",
+    "titulo": "Red pública (Aragón)",
+    "a": {
+     "label": "Consumo proyectado del campus",
+     "valor": "3.279,97 GWh/año",
+     "num": 3279.97
+    },
+    "b": {
+     "label": "Demanda eléctrica de Aragón (2025)",
+     "valor": "10.659 GWh",
+     "num": 10659
+    },
+    "pct": 30.8,
+    "badge": "reported",
+    "nota": "Demanda 2025: REE. Consumo: AAI pág 51."
+   },
+   {
+    "id": "card_balsa",
+    "titulo": "Balsa de regulación",
+    "a": {
+     "label": "Toma anual industrial",
+     "valor": "204.697 m³/año",
+     "num": 204697.0
+    },
+    "b": {
+     "label": "Capacidad de la balsa",
+     "valor": "190.297 m³",
+     "num": 190297
+    },
+    "pct": 107.6,
+    "badge": "pending",
+    "nota": "Capacidad AAI pág 20; ratificar con resolución hidráulica 10/10/2025 (CHE)."
+   }
+  ]
+ }
+}
