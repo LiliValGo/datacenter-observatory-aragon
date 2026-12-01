@@ -44,9 +44,14 @@ const MAP_STYLE: StyleSpecification = {
 };
 
 function ringToFeature(r: Ring, properties: Record<string, unknown>): Feature<Geometry> {
-  const coords: number[][][] = [r];
+  const coords: number[][][] = [r.map(([lon, lat]) => [lon, lat, 0])];
   return { type: "Feature", geometry: { type: "Polygon", coordinates: coords }, properties };
 }
+
+const polygonToFeature = (
+  ring: number[][],
+  properties: Record<string, unknown>
+): Feature<Geometry> => ringToFeature(ring, properties);
 
 const INITIAL_VIEW = {
   longitude: geo.center[0],
@@ -92,7 +97,7 @@ export default function Scene() {
         id: "ambito",
         data: [
           {
-            path: [...(geo.ambito[0] as number[][]), geo.ambito[0][0]],
+            path: [...(geo.ambito as unknown as number[][]), geo.ambito[0].slice(0, 2) as unknown as number[]],
             nombre: "Ámbito conjunto",
             tipo: "1.285.491 m² (AAI pág 41)",
           },
@@ -105,7 +110,7 @@ export default function Scene() {
       }),
       new PolygonLayer({
         id: "parcela",
-        data: [ringToFeature(geo.parcela[0], { nombre: "Parcela CAR", tipo: "167.035 m² (AAI pág 41)" })],
+        data: [ringToFeature(geo.parcela as unknown as number[][], { nombre: "Parcela CAR", tipo: "167.035 m² (AAI pág 41)" })],
         extruded: false,
         filled: true,
         getFillColor: [148, 163, 184, 30],
@@ -120,7 +125,7 @@ export default function Scene() {
         new PolygonLayer({
           id: "hic1520",
           data: [
-            ringToFeature(geo.capas_ambientales.hic_1520.polygon, {
+            ringToFeature(geo.capas_ambientales.hic_1520.polygon as unknown as number[][], {
               nombre: geo.capas_ambientales.hic_1520.nombre,
               tipo: "Hábitat prioritario — reposición 1:1",
               nota: geo.capas_ambientales.hic_1520.nota,
@@ -150,7 +155,7 @@ export default function Scene() {
     const features: Feature<Geometry>[] = [];
     for (const b of geo.buildings) {
       features.push(
-        ringToFeature(b.polygon, {
+        ringToFeature(b.polygon as unknown as number[][], {
           nombre: b.nombre,
           tipo: b.tipo === "data" ? "Edificio de datos" : "Auxiliar",
           altura: b.altura_m,
@@ -158,7 +163,7 @@ export default function Scene() {
       );
     }
     for (const s of geo.subestaciones) {
-      features.push(ringToFeature(s.polygon, { nombre: s.nombre, tipo: "Subestación", altura: s.altura_m }));
+      features.push(ringToFeature(s.polygon as unknown as number[][], { nombre: s.nombre, tipo: "Subestación", altura: s.altura_m }));
     }
 
     out.push(
