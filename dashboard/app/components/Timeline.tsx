@@ -26,9 +26,10 @@ export default function Timeline() {
   const [year, setYear] = useState(2026);
 
   const activos = fases.filter((f) => {
-    const start = parseInt(f.fecha.slice(0, 4), 10);
-    const endMaybe = parseInt(f.fecha.slice(5, 9), 10);
-    const end = Number.isNaN(endMaybe) || !(f.fecha[4] === "-") ? start : endMaybe;
+    const m = f.fecha.match(/^(\d{4})(?:-(\d{4}))?/);
+    if (!m) return false;
+    const start = parseInt(m[1], 10);
+    const end = m[2] ? parseInt(m[2], 10) : start;
     return start <= year && year <= end;
   });
 
