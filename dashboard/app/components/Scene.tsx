@@ -25,20 +25,16 @@ const geo = campos as unknown as {
 const MAP_STYLE: StyleSpecification = {
   version: 8,
   sources: {
-    carto: {
+    esri: {
       type: "raster",
       tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       ],
       tileSize: 256,
-      attribution: "© OpenStreetMap contributors © CARTO",
+      attribution: "Imágenes © Esri, Maxar, Earthstar Geographics",
     },
   },
-  layers: [
-    { id: "carto", type: "raster", source: "carto" },
-  ],
+  layers: [{ id: "esri", type: "raster", source: "esri" }],
 };
 
 function ringToGF(ring: number[][], properties: Record<string, unknown>) {
@@ -299,8 +295,8 @@ export default function Scene() {
   }, [ready, showAmbiental, showPv]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      <div ref={containerRef} className="absolute inset-0" />
+    <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
+      <div ref={containerRef} style={{ position: "absolute", inset: 0 }} />
       <div
         ref={tipRef}
         className="pointer-events-none absolute z-30 hidden max-w-[260px] rounded-md border border-slate-600 bg-slate-900/95 px-2 py-1.5 text-[11px] leading-snug text-slate-100 shadow-xl"

@@ -51,7 +51,7 @@ export default function Home() {
           </section>
         </div>
 
-        <div className="min-h-[420px] overflow-hidden rounded-lg border border-slate-700/80">
+        <div className="h-[70vh] min-h-[420px] overflow-hidden rounded-lg border border-slate-700/80">
           <Scene />
         </div>
       </div>
