@@ -62,6 +62,30 @@ function circleGeom(
   return ringToGF(ring, properties);
 }
 
+/** Área aproximada de un anillo en m² (shoelace sobre coords lon/lat locales). */
+function areaM2(ring: number[][]): number {
+  const lat0 = ring[0][1];
+  const mPerLon = 111320 * Math.cos((lat0 * Math.PI) / 180);
+  let sum = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [x1, y1] = [ring[i][0] * mPerLon, ring[i][1] * 110574];
+    const [x2, y2] = [ring[i + 1][0] * mPerLon, ring[i + 1][1] * 110574];
+    sum += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(sum) / 2;
+}
+
+/** Alturas esquemáticas con leve variación (la AAI no publica alturas de edificios). */
+const ALT_VAR = [15.0, 14.2, 15.6, 14.8, 15.3, 14.5, 15.1];
+
+/** Descripción funcional por tipo de edificio (Datos AAI: pág 41–43, 72–73). */
+const DESC: Record<string, string> = {
+  data: "Sala de datos · AHUs laterales · grupos de reserva y belly tank 18 m³",
+  aux: "Edificio auxiliar (archivo/control) · grupos tipo 3 (880 kWe)",
+  subestacion: "Subestación eléctrica · grupos tipo 3 · transformadores",
+  reservorio: "Reservorio de agua bruta · soporta planta FV flotante · balsa 190.297 m³ en el entorno",
+};
+
 const TOOLTIP_LAYERS = [
   "bld-extrusion",
   "hic-fill",
@@ -76,7 +100,7 @@ export default function Scene() {
   const mapRef = useRef<MLMap | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const [showAmbiental, setShowAmbiental] = useState(true);
+  const [showAmbiental, setShowAmbiental] = useState(false);
   const [showPv, setShowPv] = useState(true);
 
   useEffect(() => {
@@ -86,16 +110,42 @@ export default function Scene() {
       container: containerRef.current,
       style: MAP_STYLE,
       center: [geo.center[0], geo.center[1]],
-      zoom: 15.1,
-      pitch: 55,
+      zoom: 15.3,
+      pitch: 54,
       bearing: -18,
       attributionControl: { compact: true },
     });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
     mapRef.current = map;
 
     map.on("load", () => {
-      // — perímetro del ámbito conjunto
+      // — terreno real (AWS Open Data — Terrain Tiles, sin API key)
+      try {
+        map.addSource("dem", {
+          type: "raster-dem",
+          tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+          encoding: "terrarium",
+          tileSize: 256,
+          maxzoom: 15,
+          attribution: "Terreno: AWS Open Data (Terrain Tiles)",
+        });
+        map.setTerrain({ source: "dem", exaggeration: 1.15 });
+        map.addLayer({
+          id: "hillshade",
+          type: "hillshade",
+          source: "dem",
+          paint: {
+            "hillshade-shadow-color": "#1e293b",
+            "hillshade-highlight-color": "#ffffff",
+            "hillshade-exaggeration": 0.2,
+          },
+        });
+      } catch {
+        /* si el DEM falla, el plano funciona igual */
+      }
+
+      // — perímetro del ámbito conjunto (velo bajo)
       map.addSource("ambito", {
         type: "geojson",
         data: ringToGF(geo.ambito, { nombre: "Ámbito conjunto", tipo: "1.285.491 m² (AAI pág 41)" }),
@@ -104,7 +154,7 @@ export default function Scene() {
         id: "ambito-line",
         type: "line",
         source: "ambito",
-        paint: { "line-color": "#facc15", "line-width": 2.2 },
+        paint: { "line-color": "#ffffff", "line-width": 1.6, "line-opacity": 0.35, "line-dasharray": [3, 2] },
       });
 
       // — parcela del campus
@@ -116,16 +166,16 @@ export default function Scene() {
         id: "parcela-fill",
         type: "fill",
         source: "parcela",
-        paint: { "fill-color": "#94a3b8", "fill-opacity": 0.1 },
+        paint: { "fill-color": "#e2e8f0", "fill-opacity": 0.05 },
       });
       map.addLayer({
         id: "parcela-line",
         type: "line",
         source: "parcela",
-        paint: { "line-color": "#e2e8f0", "line-width": 1.4, "line-opacity": 0.6 },
+        paint: { "line-color": "#f1f5f9", "line-width": 1.1, "line-opacity": 0.4 },
       });
 
-      // — HIC 1520* (aproximado) y buffer del LIC
+      // — HIC 1520* (aproximado) y buffer del LIC, con velo natural
       map.addSource("hic", {
         type: "geojson",
         data: ringToGF(geo.capas_ambientales.hic_1520.polygon, {
@@ -138,13 +188,13 @@ export default function Scene() {
         id: "hic-fill",
         type: "fill",
         source: "hic",
-        paint: { "fill-color": "#84cc16", "fill-opacity": 0.3 },
+        paint: { "fill-color": "#84cc16", "fill-opacity": 0.16 },
       });
       map.addLayer({
         id: "hic-line",
         type: "line",
         source: "hic",
-        paint: { "line-color": "#a3e635", "line-width": 1.8, "line-dasharray": [2, 1.5] },
+        paint: { "line-color": "#bef264", "line-width": 1.4, "line-dasharray": [2, 2], "line-opacity": 0.6 },
       });
 
       map.addSource("lic", {
@@ -158,22 +208,26 @@ export default function Scene() {
         id: "lic-fill",
         type: "fill",
         source: "lic",
-        paint: { "fill-color": "#d946ef", "fill-opacity": 0.08 },
+        paint: { "fill-color": "#d946ef", "fill-opacity": 0.05 },
       });
       map.addLayer({
         id: "lic-line",
         type: "line",
         source: "lic",
-        paint: { "line-color": "#e879f9", "line-width": 1.6, "line-opacity": 0.8 },
+        paint: { "line-color": "#f0abfc", "line-width": 1.2, "line-opacity": 0.45 },
       });
 
-      // — reservorios de agua + PV flotante encima
+      // — reservorios de agua (agua real) + FV flotante como面板 azul fotovoltaico
       map.addSource("reserv", {
         type: "geojson",
         data: {
           type: "FeatureCollection",
           features: geo.reservorios.map((r) =>
-            circleGeom(r.center, r.r_m, { nombre: r.nombre, tipo: "Reservorio de agua bruta" })
+            circleGeom(r.center, r.r_m, {
+              nombre: r.nombre,
+              tipo: "Reservorio de agua bruta",
+              nota: DESC.reservorio,
+            })
           ),
         },
       });
@@ -181,13 +235,13 @@ export default function Scene() {
         id: "reserv-fill",
         type: "fill",
         source: "reserv",
-        paint: { "fill-color": "#3b82f6", "fill-opacity": 0.35 },
+        paint: { "fill-color": "#1d4ed8", "fill-opacity": 0.5 },
       });
       map.addLayer({
         id: "reserv-line",
         type: "line",
         source: "reserv",
-        paint: { "line-color": "#7dd3fc", "line-width": 1.8 },
+        paint: { "line-color": "#93c5fd", "line-width": 1.2, "line-opacity": 0.7 },
       });
 
       map.addSource("pv", {
@@ -198,6 +252,7 @@ export default function Scene() {
             circleGeom(r.center, r.r_m * 0.8, {
               nombre: "Planta FV flotante",
               tipo: "5.750 kWp · 11.656 módulos × 590 Wp (AAI pág 41)",
+              nota: "Paneles monocristalinos sobre bateas — autoconsumo (~0,25% del consumo del campus)",
             })
           ),
         },
@@ -206,24 +261,39 @@ export default function Scene() {
         id: "pv-fill",
         type: "fill",
         source: "pv",
-        paint: { "fill-color": "#facc15", "fill-opacity": 0.7 },
+        paint: { "fill-color": "#0b1e6b", "fill-opacity": 0.75 },
       });
 
-      // — edificios extruidos (3D nativo de MapLibre)
+      // — edificios con materiales realistas (hormigón/metal industrial)
+      let altIdx = 0;
       map.addSource("buildings", {
         type: "geojson",
         data: {
           type: "FeatureCollection",
           features: [
-            ...geo.buildings.map((b) =>
-              ringToGF(b.polygon, {
+            ...geo.buildings.map((b) => {
+              const esData = b.tipo === "data";
+              const altura = esData ? ALT_VAR[altIdx++ % ALT_VAR.length] : b.altura_m;
+              const area = Math.round(areaM2(b.polygon));
+              return ringToGF(b.polygon, {
                 nombre: b.nombre,
-                tipo: b.tipo === "data" ? "Edificio de datos" : "Auxiliar",
-                altura: b.altura_m,
-              })
-            ),
+                tipo: esData ? "Edificio de datos" : "Auxiliar (archivo/control)",
+                altura,
+                area,
+                desc: DESC[esData ? "data" : "aux"],
+                nota:
+                  "Superficie y volumetría ESQUEMÁTICAS (inferidas; la AAI no publica planos). Altura de referencia.",
+              });
+            }),
             ...geo.subestaciones.map((s) =>
-              ringToGF(s.polygon, { nombre: s.nombre, tipo: "Subestación", altura: s.altura_m })
+              ringToGF(s.polygon, {
+                nombre: s.nombre,
+                tipo: "Subestación eléctrica",
+                altura: s.altura_m,
+                area: Math.round(areaM2(s.polygon)),
+                desc: DESC.subestacion,
+                nota: "Ubicación esquemática dentro de la parcela.",
+              })
             ),
           ],
         },
@@ -234,41 +304,45 @@ export default function Scene() {
         source: "buildings",
         paint: {
           "fill-extrusion-color": [
-            "match",
-            ["get", "tipo"],
-            "Edificio de datos",
-            "#14b8a6",
-            "#64748b",
+            "interpolate",
+            ["linear"],
+            ["get", "altura"],
+            8,
+            "#b9c2cb",
+            15,
+            "#98a2ac",
           ],
           "fill-extrusion-height": ["get", "altura"],
           "fill-extrusion-base": 0,
-          "fill-extrusion-opacity": 0.93,
+          "fill-extrusion-opacity": 0.96,
+          "fill-extrusion-vertical-gradient": true,
         },
       });
 
-      // — tooltip compartido
+      // — tooltip por elemento
       const tip = tipRef.current;
       const onMove = (e: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
         if (!tip) return;
         const f = e.features && e.features[0];
-        const p = f?.properties as { nombre?: string; tipo?: string; nota?: string } | undefined;
+        const p = f?.properties as
+          | { nombre?: string; tipo?: string; nota?: string; desc?: string; area?: string }
+          | undefined;
         if (!p?.nombre) {
           tip.style.display = "none";
           return;
         }
-        const bits = [p.nombre, p.tipo, p.nota].filter(Boolean);
+        const bits = [p.nombre, p.tipo, p.area ? `≈${p.area} m²` : null, p.desc, p.nota].filter(
+          Boolean
+        ) as string[];
         tip.innerHTML = bits.map((t) => `<div>${t}</div>`).join("");
         tip.style.display = "block";
-        const rect = map.getContainer().getBoundingClientRect();
-        tip.style.left = `${e.point.x + (rect.left < 0 ? 0 : 0) + 12}px`;
+        tip.style.left = `${e.point.x + 12}px`;
         tip.style.top = `${e.point.y + 12}px`;
       };
       const onLeave = () => {
         if (tip) tip.style.display = "none";
       };
-      for (const id of TOOLTIP_LAYERS) {
-        map.on("mousemove", id, onMove);
-      }
+      for (const id of TOOLTIP_LAYERS) map.on("mousemove", id, onMove);
       map.on("mouseout", onLeave);
 
       setReady(true);
@@ -280,7 +354,6 @@ export default function Scene() {
     };
   }, []);
 
-  // — toggles de visibilidad
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
@@ -294,6 +367,14 @@ export default function Scene() {
     setVis("pv-fill", showPv);
   }, [ready, showAmbiental, showPv]);
 
+  const LEGEND = [
+    { c: "#98a2ac", t: "Edificio de datos (7)" },
+    { c: "#b9c2cb", t: "Auxiliares · archivos y control" },
+    { c: "#7c8794", t: "Subestaciones (2)" },
+    { c: "#0b1e6b", t: "FV flotante sobre reservorios" },
+    { c: "#84cc16", t: "HIC 1520* estepas yesosas (aprox.)" },
+  ];
+
   return (
     <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
       <div ref={containerRef} style={{ position: "absolute", inset: 0 }} />
@@ -301,7 +382,22 @@ export default function Scene() {
         ref={tipRef}
         className="pointer-events-none absolute z-30 hidden max-w-[260px] rounded-md border border-slate-600 bg-slate-900/95 px-2 py-1.5 text-[11px] leading-snug text-slate-100 shadow-xl"
       />
-      <div className="absolute bottom-3 left-3 z-20 flex max-w-[280px] flex-col gap-2 rounded-lg border border-slate-700 bg-slate-900/85 p-3 text-xs text-slate-200 shadow-lg">
+
+      <div className="absolute left-3 top-3 z-20 w-[178px] rounded-lg border border-slate-700/70 bg-slate-900/80 p-2.5 shadow-lg backdrop-blur">
+        <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-widest text-slate-400">
+          Leyenda
+        </p>
+        <ul className="space-y-1">
+          {LEGEND.map((l) => (
+            <li key={l.t} className="flex items-center gap-2 text-[10px] text-slate-300">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: l.c }} />
+              {l.t}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="absolute bottom-3 left-3 z-20 flex max-w-[280px] flex-col gap-2 rounded-lg border border-slate-700/70 bg-slate-900/80 p-3 text-xs text-slate-200 shadow-lg backdrop-blur">
         <label className="flex cursor-pointer items-center gap-2">
           <input
             type="checkbox"
@@ -316,9 +412,9 @@ export default function Scene() {
             type="checkbox"
             checked={showPv}
             onChange={(e) => setShowPv(e.target.checked)}
-            className="accent-yellow-400"
+            className="accent-blue-500"
           />
-          Solar flotante (11.656 módulos)
+          FV flotante (11.656 módulos)
         </label>
         <p className="text-[10px] leading-snug text-slate-400">{geo.notas}</p>
       </div>
