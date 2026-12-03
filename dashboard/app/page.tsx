@@ -1,311 +1,327 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Scene from "./components/Scene";
-import CronoChart from "./components/CronoChart";
-import campos from "./data/campos.json";
+import React, { useEffect, useState } from "react";
 
-const geo = campos as unknown as {
-  center: [number, number];
-  buildings: { nombre: string; polygon: number[][]; altura_m: number; area_m2: number; tipo: string }[];
-  subestaciones: { nombre: string; polygon: number[][]; altura_m: number; area_m2: number }[];
-};
+/* ————————————————— Capítulos por tipo de impacto —————————————————
+   Datos: solo AAI (Resolución Inaga 10/07/2026) + derivados etiquetados "est."
+   Sin prensa, sin cronología. */
 
-type Card = {
+type DataRow = { k: string; v: string; src?: "aai" | "est" };
+type Impact = { pos?: string[]; neg?: string[] };
+
+const CHAPTERS: {
   id: string;
-  titulo: string;
-  a: { label: string; valor: string; num: number };
-  b: { label: string; valor: string; num: number };
-  pct: number;
-  badge: "reported" | "modeled" | "pending";
-  nota: string;
-};
-const cards = (datasetTarjetas: unknown) =>
-  (datasetTarjetas as { comparativas: Card[] }).comparativas;
-
-import dataset from "./data/dataset.json";
-const CARDS = cards(dataset.tarjetas);
-
-type Chapter = {
-  id: number;
+  tab: string;
   title: string;
   subtitle: string;
-  story: string;
-  view: { center: [number, number]; zoom: number; pitch: number; bearing: number };
-  mapState: { ambient: boolean; buildings: boolean; labels: boolean; pv: boolean };
-  content?: "buildings" | "energia" | "agua" | "crono";
-  extraNote?: string;
-};
-
-const CHAPTERS: Chapter[] = [
+  intro: string;
+  figure?: string;
+  data: DataRow[];
+  impacts: Impact;
+  nota: string;
+}[] = [
   {
-    id: 1,
-    title: "El lugar",
-    subtitle: "Dónde se inserta el proyecto",
-    story:
-      "La parcela CAR (Pol. 72, Parc. 4, Acampo Arpal) ocupa 167.035 m² junto al polígono Empresarium, a 5,9 km al sureste del centro de Zaragoza. El entorno actual son agrosistemas con pivots de riego y estepas yesosas — exactamente el suelo que consumiría el campus.",
-    view: { center: [-0.8034, 41.5706], zoom: 13.1, pitch: 34, bearing: -18 },
-    mapState: { ambient: false, buildings: false, labels: true, pv: false },
+    id: "obra-civil",
+    tab: "01 · Obra civil",
+    title: "La huella física de la obra",
+    subtitle: "Qué se construye y qué suelo consume",
+    intro:
+      "El volumen construido y el suelo transformado son los impactos primarios: todo lo demás (agua, energía, biodiversidad) se deriva de esta huella física. Las cifras provienen de la ficha de instalación autorizada.",
+    figure: "/iso/campus.html",
+    data: [
+      { k: "Parcela ocupada (Acampo Arpal)", v: "167.035 m²", src: "aai" },
+      { k: "Construcciones principales", v: "151.835 m²", src: "aai" },
+      { k: "Pavimento de viales y aceras", v: "15.200 m²", src: "aai" },
+      { k: "Ámbito del conjunto (ordenación)", v: "1.285.491 m²", src: "aai" },
+      { k: "Naves de datos", v: "7 × una planta (6 grandes + 1 menor)", src: "aai" },
+      { k: "Residuos no peligrosos en operación", v: "0,98 t/año", src: "aai" },
+    ],
+    impacts: {
+      neg: [
+        "Suelo rústico agrícola permanente transformado en aeropuerto industrial (~3/4 de la parcela eran pivots de riego).",
+        "Afección moderada/significativa sobre suelo en construcción: despeje, desbroce y pérdida de hábitat (AAI, pág. 39).",
+        "Seguimiento arqueológico obligatorio permanente durante el movimiento de tierras (Canal Imperial, BIC).",
+      ],
+      pos: [
+        "Consolidación urbana de una actividad industrial planificada dentro de un ámbito PIGA (no dispersión).",
+        "Capa superior del suelo de los hábitats se retira y reutiliza en la urbanización (medida correctora AAI).",
+        "Reposición 1:1 de los hábitats prioritarios afectados (1520* y 6220*)",
+      ],
+    },
+    nota: "Medidas por edificio: inferidas de la volumetría autorizada (la AAI no publica planos).",
   },
   {
-    id: 2,
-    title: "El campus CAR (ZAZ102)",
-    subtitle: "Los 11 volúmenes proyectados",
-    story:
-      "7 edificios de datos en una planta, 2 archivos, 1 control, planta de tratamiento de agua, 2 subestaciones y 2 reservorios — 210 trabajadores en 3 turnos, 24×365. Toca cualquier volumen para ver su función y superficie aproximada.",
-    view: { center: [-0.8034, 41.5706], zoom: 15.6, pitch: 56, bearing: -18 },
-    mapState: { ambient: false, buildings: true, labels: false, pv: true },
-    content: "buildings",
+    id: "agua",
+    tab: "02 · Agua",
+    title: "Canal Imperial: la sed del campus",
+    subtitle: "Doble red, balsa y concesiones pendientes",
+    intro:
+      "Dos tomas independientes nutren el campus: una doméstica (pun trivial) y una industrial mayor desde la red que abastece el Canal Imperial, con una balsa propia de regulación. Las válvulas limitan el caudal para no comprometer la presión municipal.",
+    figure: "/iso/agua.html",
+    data: [
+      { k: "Red doméstica", v: "5.311 m³/año · máx 4,3 l/s", src: "aai" },
+      { k: "Red industrial", v: "204.697 m³/año · máx 11,5 l/s", src: "aai" },
+      { k: "Balsa de regulación", v: "190.297 m³", src: "aai" },
+      { k: "Control de vertidos", v: "bimestral mínimo (RD 162/2002)", src: "aai" },
+      { k: "Concesión de riego como fuente 2ª", v: "pendiente de CHE (sin titularidad aún)", src: "aai" },
+    ],
+    impacts: {
+      neg: [
+        "204.697 m³/año nuevos sobre la red de Empresarium: puede haber ligera pérdida de presión en algunos puntos (informe municipal, pág. 10).",
+        "Toma anual mayor que la capacidad de la propia balsa: obliga a reposiciones continuas del caudal del Canal.",
+        "Concesión de riego como fuente secundaria SIN resolver por CHE — el proyecto queda solo con la red municipal como principal.",
+        "En episodios de sequía: competencia por caudales con el riego agrícola aguas abajo (riesgo señalado por ecologistas en alegaciones).",
+      ],
+      pos: [
+        "Caudales tasados por válvula reguladora: la AAI garantiza el nivel de servicio de la red municipal.",
+        "Balsa propia evita pedir agua extra al sistema municipal en punta.",
+        "Control bimestral del vertido y prohibición expresa de vertidos sin autorización (cond. CHE).",
+      ],
+    },
+    nota: "Contadores y tasa anual de agua: obligatorios por el condicionado 2.2 de la AAI.",
   },
   {
-    id: 3,
-    title: "Energía",
-    subtitle: "El tamaño de la carga eléctrica",
-    story:
-      "El consumo eléctrico autorizado es 3.279,97 GWh/año — cerca de un tercio de toda la demanda eléctrica de Aragón. La FV flotante de autoconsumo cubre menos del 1% de esa cifra.",
-    view: { center: [-0.8034, 41.5706], zoom: 15.2, pitch: 48, bearing: -30 },
-    mapState: { ambient: false, buildings: true, labels: false, pv: true },
-    content: "energia",
+    id: "energia",
+    tab: "03 · Energía",
+    title: "3.279,97 GWh y sus lámparas",
+    subtitle: "Red pública, solar flotante y respaldo diésel",
+    intro:
+      "Es la cifra que reordena el sistema eléctrico regional: el consumo autorizado del campus equivale a ~un tercio de toda la demanda eléctrica de Aragón. Contra esa carga, la planta fotovoltaica flotante es ornamenta: cubre una fracción marginal del consumo.",
+    figure: "/iso/energia.html",
+    data: [
+      { k: "Consumo eléctrico autorizado", v: "3.279,97 GWh/año", src: "aai" },
+      { k: "≈ % de la demanda de Aragón (2025)", v: "30,8% (demanda: 10.659 GWh)", src: "est" },
+      { k: "Hogares equivalentes (3,5 MWh/hogar)", v: "~937.000 hogares", src: "est" },
+      { k: "Huella de carbono alcance 1+2 (actual)", v: "1.842.326 tCO₂e/año", src: "aai" },
+      { k: "Huella con mix 100% renovable 2030", v: "526.574 tCO₂e/año (4% de Aragón)", src: "aai" },
+      { k: "FV flotante", v: "5.750 kWp · 11.656 módulos", src: "aai" },
+      { k: "Generadores de respaldo", v: "498,76 MWe · 118 grupos diésel", src: "aai" },
+      { k: "Compromiso energía renovable", v: "100% en 2030 (cond. 1.8)", src: "aai" },
+    ],
+    impacts: {
+      neg: [
+        "1.842.326 tCO₂e/año hoy: aproximadamente el doble de todas las emisiones anuales de Aragon según el propio EsIA — el compromiso 2030 la reduce pero no la anula.",
+        "Consumo equivalente a ~937.000 hogares (est.): la carga redimensiona la planificación eléctrica regional.",
+        "118 grupos diésel de respaldo: riesgo de emisiones puntuales (NO₂) alto solo en emergencias (escenario 4, controlado).",
+        "Ruido continuo 24/7: objetivo acústico 65 dBA nocturno, respetado según modelo pero permanente.",
+      ],
+      pos: [
+        "Compromiso 2030: 100% renovable (cond. 1.8 de la AAI) — reduce la huella a 526.574 tCO₂e (−71%).",
+        "Planta flotante de autoconsumo (5.750 kWp) sin ocupar suelo adicional.",
+        "Subestaciones nuevas reforzarán la malla eléctrica de la Comarca Central.",
+        "Censo anual de avifauna y protección de la alondra ricotí en el seguimiento ambiental.",
+      ],
+    },
+    nota: "Huella de carbono calculada por el promotor con la Calculadora MITECO v.28 (alcance 1+2, pág. 30 de la AAI). El factor de mix más conservador de 2023: 0,26.",
   },
   {
-    id: 4,
-    title: "Agua",
-    subtitle: "Canal Imperial y balsa de regulación",
-    story:
-      "Dos tomas: 5.311 m³/año domésticos (máx 4,3 l/s) y 204.697 m³/año industriales (máx 11,5 l/s) desde la red que nutre el Canal Imperial, con una balsa de regulación de 190.297 m³. La toma anual supera la capacidad de la balsa — por eso la concesión está en trámite.",
-    view: { center: [-0.8095, 41.5775], zoom: 15.0, pitch: 50, bearing: -42 },
-    mapState: { ambient: false, buildings: true, labels: true, pv: false },
-    content: "agua",
-  },
-  {
-    id: 5,
-    title: "Biodiversidad",
-    subtitle: "Estepas, alondra ricotí y Red Natura",
-    story:
-      "Sobre la parcela hay Hábitat prioritario 1520* (estepas yesosas) que exige reposición 1:1, y el emplazamiento roza el área del futuro Plan de Conservación de la alondra ricotí —en peligro de extinción en Aragón—. El LIC más próximo está a 3.439 m.",
-    view: { center: [-0.8034, 41.5706], zoom: 14.4, pitch: 44, bearing: -18 },
-    mapState: { ambient: true, buildings: true, labels: true, pv: false },
-    content: undefined,
-    extraNote:
-      "Con las capas ambientales activas el campus sigue visible: las capas están debajo de los volúmenes y con transparencia alta.",
-  },
-  {
-    id: 6,
-    title: "Cronología",
-    subtitle: "De la DIGA 2024 a la obra de 2036",
-    story:
-      "Del acuerdo de inversión (mayo 2024) a la AAI firmada el 10/07/2026 y publicada en el BOA nº 143. Las obras se extenden hasta 2036 según los reportes de prensa.",
-    view: { center: [-0.8034, 41.5706], zoom: 13.6, pitch: 38, bearing: 0 },
-    mapState: { ambient: false, buildings: false, labels: true, pv: false },
-    content: "crono",
+    id: "socio",
+    tab: "04 · Impacto agrupado",
+    title: "Impacto socioeconómico generalizado",
+    subtitle: "Cómo se reparte entre territorio, economía y biodiversidad",
+    intro:
+      "La AAI no desglosa impactos por edificio: el cuadro agrupa los efectos observados del conjunto de la construcción en una interpretación social, económica y ambiental por entidad.",
+    data: [
+      { k: "Empleo directo declarado", v: "210 fijos · 3 turnos 24×365", src: "aai" },
+      { k: "Proporción de personal", v: "~0,13 trabajadores / 1.000 m² construidos", src: "est" },
+      { k: "Inversión del proyecto", v: "no autorizada en esta AAI (36.700 M€ para el programa Aragón)", src: "est" },
+      { k: "Empleo indirecto/informado", v: "No fiado por el propio expediente (pág. 5)", src: "aai" },
+    ],
+    impacts: {
+      neg: [
+        "Empleo directo de baja densidad frente al gran consumo de suelo y energía justificado por el propio PIGA: «presencia escasa de personal en comparación con la superficie ocupada.»",
+        "Suelo rústico no sustituido en la balanza socioeconómica: el coste lo absorbe el paisaje agrario (agrosistemas de calidad media–baja) y el sistema hídrico.",
+        "Riesgo de percepción NIMBY: el proyecto afecta la vida diaria sin réplica de los beneficios (empleos limitados, inversión foránea no local).",
+      ],
+      pos: [
+        "Empleo estable y cualificado (210 personas, 30 por nave, 24×365).",
+        "El propio expediente declara el efecto sobre el medio socioeconómico como previsible «positivo» (pág. 30).",
+        "Alta demanda de servicios locales: seguridad, mantenimiento, consumo diario en el ecosistema Empresarium/Cartuja.",
+        "Programa de conservación de la alondra ricotí + censos anuales de avifauna + quirópteros como compensación (RN2000).",
+      ],
+    },
+    nota: "La inversión del programa es una cifra de proceso (DIGA), no se reevalúa por unidad — etiquetada est. por derivación documental.",
   },
 ];
 
-const BADGE: Record<Card["badge"], { text: string; className: string }> = {
-  reported: { text: "reportado", className: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40" },
-  modeled: { text: "modelado", className: "bg-amber-500/15 text-amber-300 border-amber-500/40" },
-  pending: { text: "pendiente", className: "bg-violet-500/15 text-violet-300 border-violet-500/40" },
+const SRC_TAG: Record<string, { text: string; cls: string }> = {
+  aai: { text: "AAI oficial", cls: "bg-emerald-500/12 text-emerald-300 border-emerald-500/30" },
+  est: { text: "est.", cls: "bg-amber-500/12 text-amber-300 border-amber-500/30" },
 };
 
-function CompCard({ card }: { card: Card }) {
-  const max = Math.max(card.a.num, card.b.num);
-  const badge = BADGE[card.badge];
+function ImpactList({ items, kind }: { items: string[]; kind: "pos" | "neg" }) {
+  const isPos = kind === "pos";
   return (
-    <div className="rounded-lg border border-slate-700/70 bg-slate-900/80 p-3">
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-[12px] font-semibold text-slate-100">{card.titulo}</span>
-        <span className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${badge.className}`}>
-          {badge.text}
-        </span>
-      </div>
-      {[
-        { r: card.a, cls: "from-emerald-500 to-cyan-400" },
-        { r: card.b, cls: "from-slate-500 to-slate-400" },
-      ].map(({ r, cls }) => (
-        <div key={r.label} className="mt-1.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[10.5px] text-slate-400">{r.label}</span>
-            <span className="text-[12.5px] font-semibold tabular-nums text-slate-100">{r.valor}</span>
-          </div>
-          <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
-            <div className={`h-full rounded-full bg-gradient-to-r ${cls}`} style={{ width: `${Math.max((r.num / max) * 100, 2)}%` }} />
-          </div>
-        </div>
-      ))}
-      <div className="mt-2 flex items-baseline justify-between border-t border-slate-800 pt-1.5">
-        <span className="text-[10.5px] text-emerald-200/80">equivale al {card.pct}% de {card.b.label.toLowerCase()}</span>
-        <span className="text-lg font-bold tabular-nums text-emerald-300">{card.pct}%</span>
-      </div>
+    <div>
+      <p className={`mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] ${isPos ? "text-emerald-300" : "text-rose-300"}`}>
+        <span className={`h-1.5 w-1.5 rounded-full ${isPos ? "bg-emerald-400" : "bg-rose-400"}`} />
+        {isPos ? "Impactos positivos" : "Impactos negativos"}
+      </p>
+      <ul className="space-y-1.5">
+        {items.map((t, i) => (
+          <li key={i} className="flex gap-2 text-[12.5px] leading-relaxed text-slate-300">
+            <span className={`mt-[7px] h-1 w-1 shrink-0 rounded-full ${isPos ? "bg-emerald-400/70" : "bg-rose-400/70"}`} />
+            {t}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-function BuildingTable() {
-  const tables = useMemo(() => {
-    const rows = geo.buildings.map((b) => ({
-      n: b.nombre,
-      tipo: b.tipo === "data" ? "datos" : "auxiliar",
-      area: b.area_m2,
-      alt: b.altura_m,
-    }));
-    const subs = geo.subestaciones.map((s) => ({
-      n: s.nombre,
-      tipo: "subestación",
-      area: s.area_m2,
-      alt: s.altura_m,
-    }));
-    return [...rows, ...subs];
-  }, []);
-
-  return (
-    <div className="rounded-lg border border-slate-700/70 bg-slate-900/80 p-3">
-      <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-widest text-slate-400">
-        Los volúmenes del campus (medidas aproximadas)
-      </p>
-      <table className="w-full text-[10.5px]">
-        <thead>
-          <tr className="text-left text-slate-500">
-            <th className="pb-1 font-medium">Volumen</th>
-            <th className="pb-1 font-medium">Función</th>
-            <th className="pb-1 text-right font-medium">Planta</th>
-            <th className="pb-1 text-right font-medium">Altura ref.</th>
-          </tr>
-        </thead>
-        <tbody className="text-slate-300">
-          {tables.map((r) => (
-            <tr key={r.n} className="border-t border-slate-800">
-              <td className="py-0.5 font-medium text-slate-100">{r.n}</td>
-              <td className="py-0.5">{r.tipo}</td>
-              <td className="py-0.5 text-right tabular-nums">{r.area.toLocaleString("es-ES")} m²</td>
-              <td className="py-0.5 text-right tabular-nums">{r.alt} m</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-1.5 text-[9.5px] leading-snug text-slate-500">
-        Superficies calculadas de la volumetría esquemática (la AAI no publica medidas por edificio).
-        Alturas: valor de referencia de las chimeneas (15 m).
-      </p>
-    </div>
-  );
-}
-
-export default function Story() {
+export default function ImpactViewer() {
   const [idx, setIdx] = useState(0);
-  const chapter = CHAPTERS[idx];
-
-  const next = () => setIdx((v) => Math.min(v + 1, CHAPTERS.length - 1));
-  const prev = () => setIdx((v) => Math.max(v - 1, 0));
+  const ch = CHAPTERS[idx];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") next();
-      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") setIdx((v) => Math.min(v + 1, CHAPTERS.length - 1));
+      if (e.key === "ArrowLeft") setIdx((v) => Math.max(v - 1, 0));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
-      <Scene chapter={{ ...chapter, id: chapter.id, title: chapter.title }} />
-
-      {/* cabecera mínima */}
-      <header className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between px-6 py-3.5">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-teal-400">
-            Observatorio independiente
+    <main className="min-h-screen bg-[#0b0f14] text-slate-100 antialiased">
+      {/* Header compacto */}
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0b0f14]/90 backdrop-blur">
+        <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-5 py-3">
+          <div className="min-w-0">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-amber-400/90">
+              Observatorio independiente
+            </p>
+            <h1 className="truncate text-[15px] font-semibold">
+              Centro de datos CAR — Zaragoza
+            </h1>
+          </div>
+          <p className="hidden shrink-0 text-right text-[10px] leading-tight text-slate-500 sm:block">
+            Resolución Inaga 10/07/2026<br />
+            exp. 500301/02/2024/12133
           </p>
-          <h1 className="text-[15px] font-semibold leading-tight">
-            Centro de datos CAR — La Cartuja Baja, Zaragoza
-          </h1>
         </div>
-        <div className="rounded-md border border-slate-700/70 bg-slate-900/80 px-3 py-1.5 text-right text-[10px] leading-tight text-slate-400 backdrop-blur">
-          <span className="text-slate-200">Resolución Inaga 10/07/2026</span>
-          <br />
-          exp. 500301/02/2024/12133 · BOA nº 143
-        </div>
-      </header>
-
-      {/* tarjeta - capítulo */}
-      <aside className="absolute right-6 top-[92px] z-20 w-[380px] max-h-[calc(100vh-190px)] space-y-3 overflow-y-auto rounded-xl border border-slate-700/70 bg-slate-950/88 p-4 shadow-2xl backdrop-blur">
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-slate-500">
-            Capítulo {chapter.id} de {CHAPTERS.length}
-          </p>
-          <h2 className="mt-0.5 text-lg font-bold leading-snug">{chapter.title}</h2>
-          <p className="text-[11px] text-teal-300/90">{chapter.subtitle}</p>
-        </div>
-        <p className="text-[12.5px] leading-relaxed text-slate-300">{chapter.story}</p>
-
-        {chapter.content === "buildings" && <BuildingTable />}
-        {chapter.content === "energia" && (
-          <div className="space-y-2.5">
-            {CARDS.filter((c) => ["card_red", "card_solar"].includes(c.id)).map((c) => (
-              <CompCard key={c.id} card={c} />
-            ))}
-          </div>
-        )}
-        {chapter.content === "agua" && (
-          <div className="space-y-2.5">
-            {CARDS.filter((c) => ["card_canal", "card_balsa"].includes(c.id)).map((c) => (
-              <CompCard key={c.id} card={c} />
-            ))}
-          </div>
-        )}
-        {chapter.content === "crono" && (
-          <div className="rounded-lg border border-slate-700/70 bg-slate-900/80 p-2">
-            <CronoChart />
-          </div>
-        )}
-        {"extraNote" in chapter && chapter.extraNote ? (
-          <p className="text-[10.5px] leading-snug text-lime-300/70">{String(chapter.extraNote)}</p>
-        ) : null}
-
-        <p className="border-t border-slate-800 pt-2 text-[9.5px] leading-snug text-slate-500">
-          Fuentes: DOC-A (Resolución Inaga, 84 págs) · DOC-B (Orden PIGA, 200 págs) · REE/CHE/EEA.
-          Cada cifra mantiene su badge de procedencia.
-        </p>
-      </aside>
-
-      {/* navegación de capítulos */}
-      <nav className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-slate-700/70 bg-slate-950/85 px-4 py-2 shadow-2xl backdrop-blur">
-        <button
-          onClick={prev}
-          disabled={idx === 0}
-          className="rounded-full px-2.5 py-1 text-sm text-slate-300 transition hover:bg-slate-800 disabled:opacity-30"
-          aria-label="Capítulo anterior"
-        >
-          ‹
-        </button>
-        <div className="flex items-center gap-1.5">
+        {/* Tabs de capítulos */}
+        <nav className="mx-auto flex max-w-[1360px] gap-1 overflow-x-auto px-5 pb-2" role="tablist">
           {CHAPTERS.map((c, i) => (
             <button
               key={c.id}
+              role="tab"
+              aria-selected={i === idx}
               onClick={() => setIdx(i)}
-              aria-label={c.title}
-              className={`h-2 rounded-full transition-all ${
-                i === idx ? "w-6 bg-teal-400" : "w-2 bg-slate-600 hover:bg-slate-500"
+              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-medium transition ${
+                i === idx
+                  ? "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/40"
+                  : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
               }`}
-            />
+            >
+              {c.tab}
+            </button>
           ))}
-        </div>
-        <span className="min-w-[150px] text-center text-[11px] font-medium text-slate-200">
-          {chapter.id}. {chapter.title}
-        </span>
-        <button
-          onClick={next}
-          disabled={idx === CHAPTERS.length - 1}
-          className="rounded-full px-2.5 py-1 text-sm text-slate-300 transition hover:bg-slate-800 disabled:opacity-30"
-          aria-label="Capítulo siguiente"
-        >
-          ›
-        </button>
-      </nav>
+        </nav>
+      </header>
 
-      {/* pie: disclaimers breves */}
-      <footer className="absolute bottom-1.5 left-4 z-10 text-[9.5px] text-slate-600">
-        Estudio independiente con datos públicos · no afiliado a Amazon/AWS · volúmenes esquemáticos
+      {/* Cuerpo del capítulo */}
+      <div className="mx-auto max-w-[1360px] px-5 py-6">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+          {/* Figura isométrica (o tabla agrupada en cap. 4) */}
+          <section className="order-2 lg:order-1">
+            <div className="overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/30">
+              {ch.figure ? (
+                <iframe
+                  key={ch.figure}
+                  src={ch.figure}
+                  title={ch.title}
+                  className="h-[460px] w-full border-0 md:h-[540px]"
+                  loading="lazy"
+                />
+              ) : (
+                <div className="grid h-[460px] place-items-center p-6 md:h-[540px]">
+                  <div className="grid w-full max-w-[560px] gap-3">
+                    {[
+                      { t: "Motorkanal · 210 personas", c: "Empleo estable, baja densidad" },
+                      { t: "Suelo · 167.035 m²", c: "Agrosistema stepa → campus" },
+                      { t: "Energía · 3.280 GWh/a", c: "≈ 1/3 de Aragón" },
+                      { t: "Agua · 210.008 m³/a", c: "doméstica + industrial" },
+                    ].map((r) => (
+                      <div key={r.t} className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-4 py-3">
+                        <span className="text-[13px] font-medium text-slate-100">{r.t}</span>
+                        <span className="text-[12px] text-amber-300/90">{r.c}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <p className="mt-2 text-[10.5px] leading-snug text-slate-500">{ch.nota}</p>
+          </section>
+
+          {/* Texto + datos + impactos */}
+          <aside className="order-1 flex flex-col gap-5 lg:order-2">
+            <header>
+              <h2 className="text-xl font-bold tracking-tight">{ch.title}</h2>
+              <p className="mt-0.5 text-[13px] text-amber-300/90">{ch.subtitle}</p>
+            </header>
+            <p className="text-[13.5px] leading-relaxed text-slate-400">{ch.intro}</p>
+
+            {/* datos */}
+            <section className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4">
+              <dl className="divide-y divide-slate-800/70">
+                {ch.data.map((d) => (
+                  <div key={d.k} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                    <dt className="text-[11.5px] text-slate-500">{d.k}</dt>
+                    <dd className="flex shrink-0 items-center gap-1.5 text-right">
+                      <span className="text-[12.5px] font-semibold tabular-nums text-slate-100">{d.v}</span>
+                      {d.src && (
+                        <span className={`rounded border px-1 text-[8.5px] uppercase tracking-wide ${SRC_TAG[d.src].cls}`}>
+                          {SRC_TAG[d.src].text}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {/* impactos */}
+            <section className="grid gap-5">
+              {ch.impacts.neg && <ImpactList items={ch.impacts.neg} kind="neg" />}
+              {ch.impacts.pos && <ImpactList items={ch.impacts.pos} kind="pos" />}
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      {/* navegación inferior + fuentes */}
+      <footer className="mx-auto -mt-2 max-w-[1360px] px-5 pb-8">
+        <div className="flex items-center justify-between gap-4">
+          <button
+            onClick={() => setIdx((v) => Math.max(v - 1, 0))}
+            disabled={idx === 0}
+            className="rounded-lg border border-slate-800 px-4 py-2 text-[12px] text-slate-300 transition hover:bg-slate-800/60 disabled:opacity-30"
+          >
+            ← Anterior
+          </button>
+          <div className="flex gap-1.5">
+            {CHAPTERS.map((c, i) => (
+              <button
+                key={c.id}
+                onClick={() => setIdx(i)}
+                aria-label={c.tab}
+                className={`h-1.5 rounded-full transition-all ${i === idx ? "w-6 bg-amber-400" : "w-1.5 bg-slate-700"}`}
+              />
+            ))}
+          </div>
+          <button
+            onClick={() => setIdx((v) => Math.min(v + 1, CHAPTERS.length - 1))}
+            disabled={idx === CHAPTERS.length - 1}
+            className="rounded-lg border border-slate-800 px-4 py-2 text-[12px] text-slate-300 transition hover:bg-slate-800/60 disabled:opacity-30"
+          >
+            Siguiente →
+          </button>
+        </div>
+        <p className="mt-4 text-center text-[10px] text-slate-600">
+          Datos de la Resolución del Inaga 10/07/2026 (DIA + AAI del campus CAR). Derivados marcados «est.» con metodología en el repo (datacenter-observatory-aragon).
+        </p>
       </footer>
     </main>
   );
