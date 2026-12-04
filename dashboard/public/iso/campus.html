@@ -512,154 +512,165 @@ FIGS.push({
   },
 });
 
-/* Campus CAR (ZAZ102) — Lumen isometrico interactivo.
-   Cada infraestructura clickeable muestra: funcion, superficie/medidas (AAI) y estimaciones.
-   Layout: 7 naves de datos (L grande/S), PTA, control, 2 subestaciones, 2 reservorios con FV flotante. */
+/* Campus CAR — 7 naves de datos estilo "apartment block" de la skill (ventana a ventana),
+   sin ascensor ni balcones: cada nave es una planta de data hall con:
+   - fachadas con rejillas AHU Encendido (2 filas, ventanitas tipo ventanal)
+   - cornisa superior + unidad AHU de cubierta
+   - chimenea 15 m con baliza
+   - tanque diésel horizontal lateral + cisterna PCI
+   Interacción: clicks 1–7/por nave — enciende la nave clicada (hotel de servidores). */
 FIGS.push({
-  id: 'campus', name: 'Campus CAR · volúmenes', hint: 'Clic en cada volumen para sus datos · Espacio = recorrido',
-  aria: 'Vista isométrica del campus de centro de datos. Haz clic en cada edificio para leer su función, medidas y consumos.',
+  id: 'edificios7', name: 'Las 7 naves de datos', hint: 'clic en una nave o teclas 1–7 · espacio = recorrida',
+  aria: 'Siete naves isométricas de centro de datos en parcela común. Cada nave tiene fachadas AHU iluminables, chimenea, tanque diésel y cisterna PCI. Haz clic en una nave para encenderla y ver su readout; las teclas 1–7 recorren las naves.',
   css: `
-    [data-fig="campus"] .hint-tag { fill:${RW.mix(20)}; }
-    [data-fig="campus"] .hoverable { cursor:pointer; }
-    [data-fig="campus"] .hoverable:hover { filter:brightness(1.13); }
-    [data-fig="campus"] .sel { stroke:var(--accent-hi); stroke-width:2; vector-effect:non-scaling-stroke; }
-    [data-fig="campus"] .d-tag { fill:url(#rw-themehi); }
-    [data-fig="campus"] .o-tag { fill:${RW.mix(48)}; }
+    [data-fig="edificios7"] .nave { cursor:pointer; }
+    [data-fig="edificios7"] .nave:hover { filter:brightness(1.14); }
+    [data-fig="edificios7"] .pn { fill:var(--recess); stroke:var(--detail); stroke-width:.5; vector-effect:non-scaling-stroke; transition:fill .25s, stroke .25s; }
+    [data-fig="edificios7"] .nave.lit .pn { fill:var(--accent); stroke:var(--accent-hi); }
+    [data-fig="edificios7"] .nave.lit .pn.hi { fill:var(--accent-hi); }
+    [data-fig="edificios7"] .nave .halo { opacity:0; transition:opacity .3s; }
+    [data-fig="edificios7"] .nave.lit .halo { opacity:.4; }
+    [data-fig="edificios7"] .beacon { fill:var(--accent-hi); animation:ed-blink 1.7s steps(1) infinite; }
+    [data-fig="edificios7"] .nav-tag { fill:var(--recess); stroke:var(--detail); stroke-width:.6; vector-effect:non-scaling-stroke; }
+    [data-fig="edificios7"] .nav-tag.hot { fill:var(--accent); stroke:var(--accent-hi); }
+    @keyframes ed-blink { 0%{opacity:1} 45%{opacity:.05} }
+    @media (prefers-reduced-motion:reduce){ [data-fig="edificios7"] .beacon{animation:none} [data-fig="edificios7"] .pn{transition:none} }
   `,
   mount(stage, api) {
-    // ————— geometry plan (iso units; 1 unit ≈ 3.2 m real: parcela ~409 m = 128 u)
-    const U = 0.39; // units per meter approx for footprint
-    const siteW = 130, siteD = 130;
-
-    // datos reales por volumen (AAI + derivados)
-    const B = [];
-    function nave(id, name, x, y, w, d, area, extra) {
-      B.push({ id, name, x, y, w, d, h: 15 * U * 3.2 * 2.2, area, kind: 'data', ...extra });
-    }
-    // 7 naves: 6 grandes ~16.800 m² (120x140 m) + 1 pequeña 8.800 m² (80x110 m)
-    nave('a', 'Edificio A', 6, 14, 46, 54, 16800, { tip: '26 generadores tipo 1 (2,8 MWe c/u) · belly tanks 18 m³' });
-    nave('b', 'Edificio B', 6, 74, 34, 42, 8800, { tip: 'nave pequeña · grupos tipo 2/3 · AHU laterales' });
-    nave('c', 'Edificio C', 6, 120, 46, 54, 16800, { tip: '26 generadores tipo 1 · Python dotenv: n/a' });
-    // fix: remove noisy tip above
-    B[B.length-1].tip = '26 generadores tipo 1 (2,8 MWe c/u) · 3 depósitos de 677 m³';
-    nave('d', 'Edificio D', 58, 14, 46, 54, 16800, { tip: '26 generadores tipo 1 · torres de expulsión 15 m' });
-    nave('e', 'Edificio E', 58, 74, 46, 54, 16800, { tip: '26 generadores tipo 1 · sistema PCI 2 reservorios' });
-    nave('f', 'Edificio F', 58, 134, 46, 54, 16800, { tip: '26 generadores tipo 1 · depósitos 3×677 m³' });
-    nave('g', 'Edificio G', 110, 14, 52, 58, 20250, { tip: 'nave mayor · 26 generadores tipo 1 · 15 m de chimeneas' });
-
-    const AUX = [
-      { id:'s1', name:'Subestación 1', x:108, y:84,  w:11, d:16, h:24, area:1176, kind:'sub', tip:'transformadores · conexión a red de transporte' },
-      { id:'s2', name:'Subestación 2', x:108, y:104, w:11, d:16, h:24, area:1176, kind:'sub', tip:'transformadores · 498,76 MWe de respaldo' },
-      { id:'c1', name:'Control', x:134, y:118, w:16, d:21, h:16, area:2200, kind:'aux', tip:'centro de control · garita, turnos 24/7' },
-      { id:'r1', name:'Reservorio 1', x:138, y:38, w:0, d:0, h:0, r: 8, area: 3848, kind:'res', tip:'/mdé: 3 m de alto… ' },
-      { id:'r2', name:'Reservorio 2', x:150, y:38, w:0, d:0, h:0, r: 8, area: 3848, kind:'res', tip:'reservori' },
+    /* Escala: 1 unidad ≈ 2.4 m. Nave grande (120×140 m → 50×58 u), pequeña (80×110 → 34×46);
+       altura fabric hall 26 u (12 m). Layout del campus MIRANDOフレ vertical: 3 columnas. */
+    const H = 34;                            // volumetría pared de toda nave
+    // posiciones [x,y] por nave: A,B,C=D=col izq; D,E= centro; F,G derecha
+    const N = [
+      { id:'a', L:'A', big:true,  x:0,   y:150, w:50, d:58 }, // bottom (nearest)
+      { id:'b', L:'B', big:false, x:0,   y:92,  w:34, d:46 },
+      { id:'c', L:'C', big:true,  x:0,   y:18,  w:50, d:58 },
+      { id:'d', L:'D', big:true,  x:56,  y:110, w:50, d:58 },
+      { id:'e', L:'E', big:true,  x:56,  y:14,  w:50, d:62 },
+      { id:'f', L:'F', big:true,  x:112, y:110, w:50, d:58 },
+      { id:'g', L:'G', big:true,  x:112, y:14,  w:54, d:62 },
     ];
-    // clean reservorio tips
-    AUX[3].tip = 'reservorio de agua bruta · soporta FV flotante'; AUX[4].tip = AUX[3].tip;
-    AUX[3].area = 3848; AUX[4].area = 3848; // est: r=35 m ≈ 3.848 m²
-
-    const PTA = { id:'pta', name:'Planta de agua', x:110, y:130, w:18, d:24, h:14, area:2200, kind:'aux',
-                  tip:'pretratamiento + tratamiento · depósitos 6,3 m' };
-
+    // bounds for frame
+    const MAXX = 120+54+30, MAXY = 150+58;
+    // bounds for frame
     const K = api.iso.frame([
-      [-6,-6,0],[siteW+34,-6,0],[-6,siteD+16,0],[siteW+34,siteD+16,0],
-      [0,0,0],[siteW,siteD,0],[0,siteD,0],[siteW,0,0],
-      [siteW+58+10, 46+8, 0],[siteW+58+10,38,0],
-      ...B.map(b => [b.x, b.y, b.h + 30]),
-      [138+10, 38, 30],[150+10,38,30]
-    ]);
-    const { TOP, FRONT, SIDE, P } = K, G = RW.kit(K);
+      [-34,-3,0],[MAXX+10,-3,0],[-34,MAXY+8,0],[MAXX+10,MAXY+8,0],
+      [0,0,0],[MAXX,MAXY,0],[0,MAXY,0],[MAXX,0,0],
+      [0,0,H+14],[MAXX-2, MAXY-2, H+15], [MAXX-1, 1, H+16], [1, MAXY-1, H+16]
+    ], 0.05);
+    const { P, TOP, FRONT, SIDE, box } = K, slits = api.iso.slits;
 
-    let svg = RW.defs;
-    svg += G.ground(siteW/2, siteD/2, 120, 110);
+    let svg = '';
 
-    // parcela base
-    svg += G.box(-4,-4,0, siteW+8, siteD+8, 3, 8);
-
-    const surfaces = [];
-    for (const b of B) {
-      const g = `<g id="campus-${b.id}">${G.box(b.x, b.y, 3, b.w, b.d, b.h, 4)}</g>`;
-      surfaces.push({ id: b.id, mark: g });
+    // —— parcela (base de hormigón común) con aceras perimetrales
+    svg += box(-30,-4,0, MAXX+14, MAXY+14, 2.4, 4);
+    svg += `<g transform="${TOP(-6,-6,2.4)}">
+      <rect class="detail" x="5" y="5" width="${MAXX}" height="${MAXY+2}" rx="3"/>
+      ${slits(-24, MAXX+8, 6, MAXY+4, MAXY+9, false)}
+    </g>`;
+    // All illuminated call buttons at the front corner (like the block's CALL LIFT panel):
+    const padX = -26, padY = MAXY+2;
+    let padSvg = `<g id="ed7-pad">`;
+    for (let i=0;i<7;i++) {
+      const [px, py] = P(padX + i*6.4, padY + 3, 3.0);
+      padSvg += `<rect class="nav-tag" data-btn="${i}" x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="5.4" height="4.2" rx="1.1"/>
+        <text x="${(px+2.7).toFixed(1)}" y="${(py+3.2).toFixed(1)}" text-anchor="middle" class="rw-txt" font-size="3">${N[i].L}</text>`;
     }
-    // draw order: back to front (y asc)
-    surfaces.sort((p, q) => {
-      const bp = B.find(bb => bb.id === p.id), bq = B.find(bb => bb.id === q.id);
-      return (bp.y + bp.x) - (bq.y + bq.x);
-    });
+    padSvg += `</g>`;
+    svg += padSvg;
 
-    // PTA y auxiliares
-    const auxMarks = [];
-    // PTA
-    auxMarks.push(`<g id="campus-pta">${G.box(PTA.x, PTA.y, 3, PTA.w, PTA.d, PTA.h, 3)}</g>`);
-    // subestaciones
-    for (const s of AUX.filter(a => a.kind === 'sub'))
-      auxMarks.push(`<g id="campus-${s.id}">${G.box(s.x, s.y, 3, s.w, s.d, s.h, 2)}</g>`);
-    // control
-    for (const s of AUX.filter(a => a.id === 'c1'))
-      auxMarks.push(`<g id="campus-${s.id}">${G.box(s.x, s.y, 3, s.w, s.d, s.h, 3)}</g>`);
-    // reservorios (cilindros con FV encima)
-    for (const r of AUX.filter(a => a.kind === 'res')) {
-      auxMarks.push(`<g id="campus-${r.id}" class="hoverable">${G.cyl(r.x, r.y, 0, r.r, 6)}</g>`);
-    }
-    // FV flotante: paneles oscuros/azules sobre cada reservorio — top disc con litwall
-    for (const r of AUX.filter(a => a.kind === 'res')) {
-      auxMarks.push(`<g transform="${TOP(0,0,6.2)}"><circle class="d-tag" cx="${r.x}" cy="${r.y}" r="${r.r * 0.82}" /></g>`);
+    // —— por nave: todos los elementos
+    function naveSvg(n) {
+      let s = `<g id="ed7-${n.id}" class="nave" data-id="${n.id}">`;
+      const z = 2.4;
+      const W2 = n.w, D2 = n.d;
+      // the hall body: 3 visible faces handled by box()
+      s += box(n.x, n.y, z, W2, D2, H, 1.4);
+      // AHU panes FRONT (2 rows)
+      const colsF = Math.round(W2 / 3.4), pwF = (W2-4)/colsF;
+      let front = '';
+      for (let r=0; r<2; r++) for (let c=0; c<colsF; c++) {
+        const hot = (c * 7 + r * 5 + n.x) % 9 < 2;
+        front += `<rect class="pn${hot ? ' hi' : ''}" x="${(n.x + 2 + c*pwF).toFixed(2)}" y="${(r*11 + 1.5).toFixed(2)}" width="${(pwF-1).toFixed(2)}" height="9.4"/>`;
+      }
+      s += `<g transform="${FRONT(n.x, n.y + D2, z + H)}">
+        <rect class="halo" x="-2" y="-1" width="${W2+4}" height="${H+2}" filter="url(#bloom)"/>
+        ${front}</g>`;
+      // AHU panes SIDE (2 rows)
+      const colsS = Math.round(D2 / 3.4), pwS = (D2-4)/colsS;
+      let side = '';
+      for (let r=0; r<2; r++) for (let c=0; c<colsS; c++) {
+        const hot = (c * 5 + r * 3 + n.y) % 8 < 2;
+        side += `<rect class="pn${hot ? ' hi' : ''}" x="${(n.y + 2 + c*pwS).toFixed(2)}" y="${(r*11 + 1.5).toFixed(2)}" width="${(pwS-1).toFixed(2)}" height="9.4"/>`;
+      }
+      s += `<g transform="${SIDE(n.x + W2, n.y + D2, z + H)}">
+        <rect class="halo" x="-2" y="-1" width="${D2+4}" height="${H+2}" filter="url(#bloom)"/>
+        ${side}</g>`;
+      // techo: AHU box + cornisa
+      s += `<g transform="${TOP(n.x, n.y, z + H)}"><rect class="detail" x="2.5" y="2.5" width="${W2-5}" height="${D2-5}" rx="1.4"/></g>`;
+      s += box(n.x + W2*0.62, n.y + D2*0.40, z + H, W2*0.26, D2*0.22, 3.2, .8);   // roof AHU
+      s += `<g transform="${TOP(n.x, n.y, z+H+3.3)}"><rect class="detail" x="1.6" y="1.6" width="${W2-3.2}" height="${D2-3.2}" rx="1" stroke-opacity=".5"/></g>`;
+      // chimenea en la esquina trasera de la nave + baliza
+      const stX = n.x + W2 - 4, stY = n.y + 4;
+      s += box(stX-1.4, stY-1.4, z+H, 2.8, 2.8, 6.8, .8);
+      const b0 = P(stX, stY, z + H + 7.6);
+      s += `<circle class="beacon" cx="${b0[0].toFixed(1)}" cy="${b0[1].toFixed(1)}" r="1.4"/>`;
+      // tanque diésel lateral (bunk tank) a la derecha
+      const T = { x: n.x + W2 + 4, y: n.y + D2*0.62, r: 2.2 };
+      const g0 = P(T.x-4.6, T.y, 3.4), g1 = P(T.x+4.6, T.y, 3.4);
+      s += `<path class="face" d="M${g0[0].toFixed(1)} ${g0[1].toFixed(1)} L${g1[0].toFixed(1)} ${g1[1].toFixed(1)}
+        A11 6.4 0 0 1 ${(g1[0]+1).toFixed(1)} ${(g1[1]+4.1).toFixed(1)} L${(g0[0]-1).toFixed(1)} ${(g0[1]+4.1).toFixed(1)} A11 6.4 0 0 0 ${g0[0].toFixed(1)} ${g0[1].toFixed(1)} Z"/>`;
+      s += `</g>`;
+      return s;
     }
 
-    // compose svg: site base, then auxiliaries, then naves back->front
-    for (const a of auxMarks) svg += a;
-    for (const s of surfaces) svg += s.mark;
+    // draw de atrás hacia delante (menor x+y primero)
+    const ordered = N.slice().sort((p, q) => (p.x + p.y) - (q.x + q.y));
+    for (const n of ordered) svg += naveSvg(n);
 
-    // etiquetas de nave (A..G) en top face
-    for (const b of B) {
-      svg += `<g transform="${TOP(b.x, b.y, b.h + 3.5)}"><text x="${b.w/2}" y="${b.d/2 - 10}" text-anchor="middle" class="rw-txt" font-size="13" font-weight="700">${b.name.slice(-1)}</text></g>`;
+    // letras de las naves sobre el techo (front-left)
+    for (const n of ordered) {
+      svg += `<g transform="${TOP(n.x, n.y, H + 2.4 + 4.4)}">
+        <text x="${n.w*0.5}" y="${n.d*0.56}" text-anchor="middle" class="rw-txt" font-size="11" font-weight="700" fill-opacity=".92">${n.L}</text></g>`;
     }
-    svg += `<g transform="${TOP(110,130,PTA.h+3.5)}"><text x="${PTA.w/2}" y="${PTA.d/2}" text-anchor="middle" class="rw-txt" font-size="6.5">PTA</text></g>`;
-    for (const r of AUX.filter(a=>a.kind==='res')) {
-      svg += `<g transform="${TOP(r.x,r.y,9.5)}"><text x="0" y="0" text-anchor="middle" class="rw-txt" font-size="6">FV</text></g>`;
-    }
-    svg += `<g id="campus-motes"></g>`;
 
     stage.setAttribute('viewBox', K.viewBox);
     stage.innerHTML = svg;
+    // draw done
 
-    // ————— interaction
-    const INFO = {};
-    for (const b of B) INFO[b.id] = b;
-    INFO.pta = PTA;
-    for (const a of AUX) INFO[a.id] = a;
-
-    const read = (id) => {
-      const d = INFO[id];
-      if (!d) { api.readout('capus'); return; }
-      const tipo = { data: 'nave de datos', sub: 'subestación', aux: 'auxiliar', res: 'FV flotante' }[d.kind];
-      api.readout(`${d.name} · ${tipo} · ${d.area.toLocaleString('es-ES')} m²`);
-    };
-
-    for (const id of Object.keys(INFO)) {
-      const el = stage.querySelector(`#campus-${id}`);
-      if (!el) continue;
-      el.classList && el.classList.add('hoverable');
-      el.addEventListener('click', () => read(id));
+    // ————— estado / prop data (AAI)
+    const AREA = { a:16800, b:8800, c:16800, d:16800, e:16800, f:16800, g:20250 };
+    const GENS = { a:27, b:15, c:27, d:27, e:27, f:27, g:27 };
+    let cur = -1;
+    function render() {
+      for (const n of N) {
+        const el = stage.querySelector(`#ed7-${n.id}`);
+        if (el) el.classList.toggle('lit', N[cur]?.id === n.id);
+      }
+      const tags = stage.querySelectorAll('#ed7-pad .nav-tag');
+      tags.forEach((t, i) => t.classList.toggle('hot', i === cur));
+      if (cur < 0) { api.readout('selección: clic o 1–7'); return; }
+      const n = N[cur];
+      const genTxt = `${GENS[n.id]} grupos tipo 1 (2,8 MWe)`;
+      const big = n.big ? 'nave grande' : 'nave pequeña';
+      api.readout(`nave ${n.L} · ${big} · ${AREA[n.id].toLocaleString('es-ES')} m² · ${genTxt}`);
     }
-    // motes ambientales suaves
-    const tick = G.motes(stage.querySelector('#campus-motes'), { cx: siteW/2, cy: siteD/2 + 20, r: 70, z0: 2, h: 40, n: 10, size: 1.1 });
+    function setIdx(i) { cur = (i + N.length) % N.length; api.flash(stage.querySelector(`#ed7-${N[cur].id}`), 1000); render(); }
+    for (const [i, n] of N.entries()) {
+      stage.querySelector(`#ed7-${n.id}`).addEventListener('click', () => setIdx(i));
+    }
+    stage.querySelectorAll('#ed7-pad rect').forEach(t =>
+      t.addEventListener('click', () => setIdx(t.dataset.btn.charCodeAt(0) - 97)));
+    render();
 
-    // demo: recorrido de naves
-    const order = ['a','b','c','d','e','f','g','s1','s2','pta','r1'];
-    let di = -1;
-    const demo = () => { di = (di + 1) % order.length; read(order[di]);
-      const el = stage.querySelector(`#campus-${order[di]}`);
-      if (el) api.flash(el, 900);
-      return true; };
-
-    const st = { k: 0 };
     return {
-      key: (e) => {
-        if (e.key === ' ' || e.key === 'Enter') { demo(); return true; }
+      key(e) {
+        if (e.key === ' ' || e.key === 'Enter') { setIdx(cur + 1); return true; }
+        const k = parseInt(e.key, 10);
+        if (k >= 1 && k <= 7) { setIdx(k - 1); return true; }
         return false;
       },
-      demo: () => api.every(1500, () => demo()),
+      demo: () => api.every(2400, () => setIdx(cur + 1)),
     };
   },
 });
