@@ -22,8 +22,8 @@ const CHAPTERS: {
 }[] = [
   {
     id: "obra-civil",
-    tab: "01 · Obra civil",
-    title: "La huella física de la obra",
+    tab: "01 · Edificios",
+    title: "Las plantas del campus",
     subtitle: "Qué se construye y qué suelo consume",
     intro:
       "El volumen construido y el suelo transformado son los impactos primarios: todo lo demás (agua, energía, biodiversidad) se deriva de esta huella física. Las cifras provienen de la ficha de instalación autorizada.",
@@ -192,7 +192,7 @@ export default function ImpactViewer() {
               Observatorio independiente
             </p>
             <h1 className="truncate text-[15px] font-semibold">
-              Centro de datos CAR — Zaragoza
+              Centro de datos CAR — edificios — Zaragoza
             </h1>
           </div>
           <p className="hidden shrink-0 text-right text-[10px] leading-tight text-slate-500 sm:block">
