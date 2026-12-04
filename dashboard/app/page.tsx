@@ -53,17 +53,25 @@ const CHAPTERS: {
   {
     id: "agua",
     tab: "02 · Agua",
-    title: "Canal Imperial: la sed del campus",
-    subtitle: "Doble red, balsa y concesiones pendientes",
+    title: "El viaje del agua",
+    subtitle: "Del Canal Imperial a las naves — con 13 gestos hídricos",
     intro:
-      "Dos tomas independientes nutren el campus: una doméstica (pun trivial) y una industrial mayor desde la red que abastece el Canal Imperial, con una balsa propia de regulación. Las válvulas limitan el caudal para no comprometer la presión municipal.",
+      "Cuatro fuentes alimentan una cadena de tratamiento completa y dos vertidos controlados. El consumo evaporativo solo se activa cuando la temperatura supera 29,4 °C; el resto del año la refrigeración es con aire. Las dos tomas (canal + reserva municipal) pueden derrochar caudal sin exceder techos Tasados.",
     figure: "/iso/agua.html",
     data: [
-      { k: "Red doméstica", v: "5.311 m³/año · máx 4,3 l/s", src: "aai" },
-      { k: "Red industrial", v: "204.697 m³/año · máx 11,5 l/s", src: "aai" },
+      { k: "Fuente principal · Canal Imperial", v: "204.697 m³/a · máx 23,6 l/s", src: "aai" },
+      { k: "Fuente reserva · Ayto. Zaragoza", v: "máx 11,5 l/s", src: "aai" },
+      { k: "Pluviales aprovechadas", v: "137.290 m³/a", src: "aai" },
+      { k: "Purgas devueltas al sistema", v: "47.925 m³/a (5 ciclos)", src: "aai" },
+      { k: "Red doméstica (sanitario + PCI)", v: "5.310 m³/a · máx 4,3 l/s", src: "aai" },
+      { k: "Cadena de tratamiento", v: "clarificación → UF → osmosis inversa", src: "aai" },
       { k: "Balsa de regulación", v: "190.297 m³", src: "aai" },
-      { k: "Control de vertidos", v: "bimestral mínimo (RD 162/2002)", src: "aai" },
-      { k: "Concesión de riego como fuente 2ª", v: "pendiente de CHE (sin titularidad aún)", src: "aai" },
+      { k: "Reservorios en planta", v: "2 × ~71.270 m³ total", src: "aai" },
+      { k: "Parque de tanques OI", v: "11.555 m³ (5 × 2.311)", src: "aai" },
+      { k: "Belly tanks de naves", v: "19 tanques · 13.229 m³", src: "aai" },
+      { k: "Química anual (bisulfito)", v: "6.296 kg + antiincrustante 4.098 kg", src: "aai" },
+      { k: "Vertido de salmuera", v: "Barranco de Las Casetas (CHE favorable)", src: "aai" },
+      { k: "Cláusula", v: "Concesión riego Forestalia: NO concedida aún", src: "aai" },
     ],
     impacts: {
       neg: [

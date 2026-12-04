@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAR — red hidráulica (iso)</title>
+<title>CAR — El viaje del agua</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
 <style>
   :root {
@@ -160,7 +160,7 @@
 </div>
 <script>
   // Gallery settings: palette 'ember' | 'city' | your own [[name, darkAccent, darkHi, lightAccent, lightHi], ...]
-  window.GALLERY = { palette: [['Solar','#f59e0b','#fde68a','#f59e0b','#fde68a']], autoDemo: true, storageKey: 'iso-glow-car' };
+  window.GALLERY = { palette: [['Agua','#38bdf8','#a5f3fc','#38bdf8','#a5f3fc']], autoDemo: true, storageKey: 'iso-agua-full' };
   const FIGS = [];
 </script>
 <!-- FIGURES: one <script> per figure, each calling FIGS.push({...}). Order here = Fig 1, 2, 3 ... -->
@@ -361,106 +361,172 @@ const RW = (() => {
   return { mix, mix2, mixT, defs, css, kit, auto };
 })();
 
-/* Sistema hidráulico: Canal Imperial → toma → balsa de regulación → doble red del campus. */
+/* El viaje del agua CAR — flujo completo con parque de tanques a escala (A + B).
+   Zonas legibles: canal ARRIBA (y 20–45), proceso CENTRO (y 70–110), campus derecha,
+   tanques debajo del proceso (y 120–140), barranco ABAJO (y 170–190). Sin cruces de texto. */
 FIGS.push({
-  id: 'agua', name: 'Red hidráulica · Canal Imperial',
-  hint: 'Clic en tomas/balsa/redes y Espacio anima la caudal',
-  aria: 'Diagrama isométrico del sistema de agua. La toma doméstica e industrial del Canal Imperial, la balsa de regulación y la doble red del campus. Haz clic en cada pieza para sus volúmenes.',
+  id: 'aguacompleta', name: 'El viaje del agua', hint: 'clic en cualquier pieza · espacio avanza el flujo',
+  aria: 'Diagrama isométrico del ciclo abierto del agua: Canal Imperial y balsa al fondo, cadena de tratamiento al centro, parque de tanques a escala, campus a la derecha y vertido al Barranco de Las Casetas abajo. Clic en cada pieza para volúmenes y caudales.',
   css: `
-    [data-fig="agua"] .hoverable { cursor:pointer; }
-    [data-fig="agua"] .hoverable:hover { filter:brightness(1.14); }
-    [data-fig="agua"] .canal { fill:${RW.mix(9)}; }
-    [data-fig="agua"] .canal-agua { fill:url(#rw-glass); }
-    [data-fig="agua"] .pipe-d { fill:url(#rw-theme); opacity:.8; }
-    [data-fig="agua"] .pipe-i { fill:url(#rw-lit); }
-    [data-fig="agua"] .flow { fill:url(#rw-lit); }
+    [data-fig="aguacompleta"] .hit { cursor:pointer; }
+    [data-fig="aguacompleta"] .hit:hover { filter:brightness(1.17); }
+    [data-fig="aguacompleta"] .wpipe { fill:url(#rw-litcyl); opacity:.8; }
+    [data-fig="aguacompleta"] .agua { fill:url(#rw-glass); }
+    [data-fig="aguacompleta"] .lbl { font-size:6.4px; }
+    [data-fig="aguacompleta"] .sub { font-size:5.6px; fill:var(--accent-hi); opacity:.92; }
   `,
   mount(stage, api) {
     const K = api.iso.frame([
-      [-8,-8,0],[200,-8,0],[-8,150,0],[200,150,0],
-      [0,0,26],[190,0,0],[0,120,0],[190,120,6],
-      [20,120,8],[150,50,26],[100,80,10]
-    ]);
-    const { TOP, FRONT, SIDE, P, D } = K, G = RW.kit(K);
+      [-8,-8,0],[225,-8,0],[-8,205,0],[225,205,0],
+      [0,0,42],[210,0,42],[0,190,16],[210,190,16],
+      [20,25,10],[200,25,10],[110,75,30],[170,140,26],[200,170,14]
+    ], 0.07);
+    const { P, TOP, FRONT, SIDE } = K, KIT = RW.kit(K);
     let svg = RW.defs;
-    svg += G.ground(95, 75, 115, 85);
+    svg += KIT.ground(108, 100, 120, 112);
 
-    // ————— Canal Imperial: canal superficial cruzando el plano (de oeste a este con leve curva al fondo)
-    const canalY = 118, cw = 12;      // ancho visual del canal
-    svg += `<g id="agua-canal" class="hoverable">
-      <g transform="${TOP(0,0,2)}">
-        <rect class="canal" x="6" y="${canalY - cw/2}" width="180" height="${cw}" rx="3"/>
-        <rect class="canal-agua" x="8.5" y="${canalY - cw/2 + 1.5}" width="175" height="${cw - 3}" rx="2"/>
-      </g></g>`;
-    // etiqueta del canal
-    svg += `<g transform="${TOP(0,0,2)}"><text x="14" y="${canalY + 4}" class="rw-txt" font-size="9" fill-opacity=".9">CANAL IMPERIAL DE ARAGÓN</text></g>`;
+    /* 1 · CANAL ARRIBA */
+    svg += `<g id="wc-canal" class="hit">
+      <g transform="${TOP(0,0,3)}">
+        <rect class="agua" x="6" y="20" width="210" height="15" rx="3"/>
+      </g>
+      <g transform="${FRONT(0, 41, 5)}">
+        <text x="8" y="6" class="rw-txt" font-size="7.4">CANAL IMPERIAL DE ARAGÓN</text>
+        <text x="10" y="12.8" class="sub">204.697 m³/a · máx 23,6 l/s · puntería 56 l/s estival</text>
+      </g>
+    </g>`;
 
-    // ————— Balsa de regulación al sur del canal
-    const bx = 150, by = 96;
-    svg += `<g id="agua-balsa" class="hoverable">
-      <g transform="${TOP(0,0,1)}"><rect class="canal" x="${bx}" y="${by}" width="34" height="26" rx="4"/></g>
-      <g transform="${TOP(0,0,1.4)}"><rect class="canal-agua" x="${bx+2.5}" y="${by+2.5}" width="29" height="21" rx="3"/></g>
+    /* 2 · BALSA bajo el canal, a la izquierda */
+    svg += `<g id="wc-balsa" class="hit">
+      <g transform="${TOP(0,0,0.6)}"><rect class="rw-wall" x="10" y="52" width="48" height="30" rx="4"/></g>
+      <g transform="${TOP(0,0,2.4)}"><rect class="agua" x="12" y="54" width="44" height="26" rx="3"/></g>
+      <g transform="${FRONT(10, 88, 5)}">
+        <text x="2" y="5.6" text-anchor="start" class="rw-txt" font-size="6.6">BALSA · 190.297 m³</text>
+      </g>
+    </g>`;
+    // toma canal → balsa
+    svg += `<g id="wc-toma-canal" class="hit">
+      <path transform="${TOP(0,0,2)}" class="wpipe" d="M32 35 L32 54"/>
+      
+    </g>`;
+    // fuente reserva Ayto: entra desde la izquierda
+    svg += `<g id="wc-toma-reserva" class="hit">
+      <path transform="${TOP(0,0,2)}" style="fill:none;stroke:${RW.mix(55)};stroke-width:2;vector-effect:non-scaling-stroke" d="M10 80 L1 80"/>
+      
+    </g>`;
+
+    /* 3 · SEPARADORES (7×70 m³) fila compacta */
+    svg += `<g id="wc-separadores" class="hit">`;
+    for (let i=0;i<7;i++) svg += KIT.cyl(66 + i*5.6, 62, 1, 1.9, 3);
+    svg += `</g>`;
+
+    /* 4 · DOS RESERVORIOS gigantes a escala (los protagonistas) */
+    const R = [
+      { x: 132, y: 74, r: 15.5, vol: '71.475,5 m³' },
+      { x: 166, y: 84, r: 15.4, vol: '71.065,1 m³' },
+    ];
+    for (const [ri, r] of R.entries()) {
+      svg += `<g id="wc-reservorio${ri+1}" class="hit">
+        ${KIT.cyl(r.x, r.y, 1, r.r, 12)}
+        <g transform="${TOP(r.x, r.y, 13.4)}">
+          <text x="${r.x}" y="${r.y}" text-anchor="middle" class="rw-txt" font-size="6.6">RES ${ri+1}</text>
+          <text x="${r.x}" y="${r.y+7}" text-anchor="middle" class="sub">${r.vol}</text>
+        </g>
       </g>`;
-    svg += `<g transform="${TOP(0,0,1.4)}"><text x="${bx+17}" y="${by+14}" class="rw-txt" text-anchor="middle" font-size="7.5">BALSA</text></g>`;
+    }
+    // separadores → reservorio(ruta)
+    svg += `<path transform="${TOP(0,0,2)}" style="fill:none;stroke:url(#rw-theme);stroke-width:2;vector-effect:non-scaling-stroke" d="M100 64 L${R[0].x - R[0].r} 72"/>`;
 
-    // ————— toma industrial (del canal a la balsa, con caudal 11,5 l/s = 204.697 m³/año)
-    svg += `<g id="agua-toma-i" class="hoverable">
-      <g transform="${FRONT(0, canalY - cw/2, 4)}"><rect class="pipe-i" x="${bx}" y="-14" width="6" height="26" rx="2"/></g>
-      </g>`;
+    /* 5 · PTA al centro-izquierda del proceso */
+    const px = 46, py = 104;
+    svg += `<g id="wc-pta" class="hit">
+      ${KIT.box(px, py, 1.5, 26, 13, 9, 2)}
+      <g transform="${FRONT(px, py+13, 10.5)}"><text class="lbl" x="3" y="-2">PTA · clarif. → UF → OI</text></g>
+      
+    </g>`;
+    const stages = ['clarificación', 'ultrafiltración', 'osmosis inversa'];
+    for (let i = 0; i < 3; i++) {
+      svg += KIT.box(px + 1.6 + i*8.1, py + 1.6, 10.7, 6.6, 5, 6.4, 1);
+      svg += `<g transform="${TOP(px + 1.6 + i*8.1, py + 1.6, 17.3)}">
+        <text x="3.3" y="2.6" text-anchor="middle" class="rw-txt" font-size="4.9">${stages[i].slice(0,6)}</text></g>`;
+    }
 
-    // ————— campus (deck resumido): toma doméstica (4,3 l/s = 5.311 m³/año) + industrial (11,5 l/s = 204.697 m³/año)
-    const campusX = 30, campusY = 40, campusW = 72, campusD = 52;
-    svg += `<g transform="${TOP(0,0,0)}"><rect class="rw-wall" x="${campusX}" y="${campusY}" width="${campusW}" height="${campusD}" rx="6"/></g>`;
-    // doble red interior: doméstica (superior) e industrial (inferior)
-    svg += `<g transform="${TOP(0,0,1)}">
-      <rect class="pipe-i" x="${campusX+4}" y="${campusY+8}"  width="${campusW-8}" height="3.5" rx="1.5"/>
-      <rect class="pipe-d" x="${campusX+4}" y="${campusY+campusD-13}" width="${campusW-8}" height="3.5" rx="1.5"/>
-      </g>`;
-    svg += `<g transform="${TOP(0,0,1)}">
-      <text x="${campusX+6}" y="${campusY+6}"  class="rw-txt" font-size="6.5">RED INDUSTRIAL · 204.697 m³/a · máx 11,5 l/s</text>
-      <text x="${campusX+6}" y="${campusY+campusD-16}" class="rw-txt" font-size="6.5">RED DOMÉSTICA · 5.311 m³/a · máx 4,3 l/s</text>
-      </g>`;
+    // reservorio1 → PTA (salida por el sur de R1)
+    svg += `<path transform="${TOP(0,0,2)}" style="fill:none;stroke:url(#rw-theme);stroke-width:2.2;vector-effect:non-scaling-stroke" d="M${R[0].x-10} ${R[0].y+10} C ${R[0].x-30} ${R[0].y+18}, ${px+30} ${py-16}, ${px+22} ${py+2}"/>`;
 
-    // tuberías: canal → campus (doméstica) y balsa → campus (industrial)
-    // (conexión visual en plano TOP: de canal industrial toma y de la balsa toma doméstica)
-    svg += `<path class="pipe-d" transform="${TOP(0,0,1.2)}" d="M${bx-6} ${by+6} L108 ${by+6} L108 ${campusY+campusD-13} L${campusX+campusW-4} ${campusY+campusD-13}"/>`;
-    svg += `<path class="pipe-i" transform="${TOP(0,0,1.2)}" d="M${bx+10} ${by+27} L124 ${by+27} L124 ${campusY+10} L${campusX+campusW-4} ${campusY+10}"/>`;
+    /* 6 · PARQUE DE TANQUES a escala (debajo del proceso) */
+    svg += `<g id="wc-tanques" class="hit">`;
+    for (let i=0;i<5;i++) svg += KIT.cyl(50 + i*9.6, 142, 1, 4.1, 12);      // OI 11.555
+    for (let i=0;i<2;i++) svg += KIT.box(102 + i*10, 138, 1, 7, 7, 7, 1.2); // PCI 500
+    for (let i=0;i<2;i++) svg += KIT.cyl(126 + i*8.8, 140, 1, 3.3, 8.6);    // clarif.
+    for (let i=0;i<2;i++) svg += KIT.cyl(146 + i*9.2, 142, 1, 3.8, 9.8);    // UF 1.510
+    for (let i=0;i<8;i++) svg += KIT.cyl(60 + i*6.4, 110, 1, 2.0, 3.8);    // belly ×10 visible
+    svg += `</g>`;
+    // PTA → tanques
+    svg += `<path transform="${TOP(0,0,2)}" style="fill:none;stroke:url(#rw-theme);stroke-width:2;vector-effect:non-scaling-stroke" d="M${px+13} ${py+13} L${px+13} 138"/>`;
 
-    // etiqueta de la balsa con volumen
-    svg += `<g transform="${TOP(bx, by, 4)}"><text x="${bx+17}" y="${by+38}" class="rw-txt" text-anchor="middle" font-size="6.5">190.297 m³ · regulación</text></g>`;
+    /* 7 · CAMPUS derecha */
+    svg += `<g id="wc-campus" class="hit">`;
+    for (let i=0;i<3;i++) svg += KIT.box(198, 118 + i*11, 1, 22, 7, 5.4, 1.2);
+    svg += ``;
+    svg += `</g>`;
+    // tanques OI → campus
+    svg += `<path transform="${TOP(0,0,2)}" style="fill:none;stroke:url(#rw-lit);stroke-width:2.2;vector-effect:non-scaling-stroke" d="M${50+4*9.6} 138 L198 128"/>`;
+
+    /* 8 · BARRANCO abajo */
+    svg += `<g id="wc-barranco" class="hit">
+      <g transform="${TOP(0,0,0)}">
+        <path class="agua" style="opacity:.75" d="M8 176 C 50 168, 100 182, 150 174 S 205 180, 216 176 L216 188 L8 188 Z"/>
+      </g>
+      <g transform="${TOP(0,0,0)}">
+        <text x="10" y="196" class="rw-txt" font-size="7.4">BARRANCO DE LAS CASETAS → río Ebro</text>
+        <text x="10" y="202" class="sub" text-anchor="start">informe vinculante CHE favorable · exp. 2025-S-433</text>
+      </g>
+    </g>`;
+    /* 9 · SALMUERA vertical PTA→barranco */
+    svg += `<g id="wc-salmuera" class="hit">
+      <path transform="${TOP(0,0,1.5)}" style="fill:none;stroke:${RW.mix2(60)};stroke-width:3;stroke-dasharray:5 3;vector-effect:non-scaling-stroke" d="M${px+8} ${py+13} L${px+8} 176"/>
+      
+    </g>`;
+    /* 10 · SANITARIAS → red Empresarium (sale por la derecha del campus) */
+    svg += `<g id="wc-san" class="hit">
+      <path transform="${TOP(0,0,2)}" style="fill:none;stroke:${RW.mix(50)};stroke-width:2;vector-effect:non-scaling-stroke" d="M222 132 C 224 140, 224 156, 218 170"/>
+      
+    </g>`;
 
     stage.setAttribute('viewBox', K.viewBox);
     stage.innerHTML = svg;
 
-    // pulsos de agua a lo largo de las tuberías
-    const waterPathD = document.createElement('div');
-    const pipes = stage.querySelectorAll('.pipe-d, .pipe-i');
-
+    /* INFO */
     const INFO = {
-      canal:      { name:'Canal Imperial', info:'fuente de agua · concesión CHE pendiente de ratificación' },
-      balsa:      { name:'Balsa de regulación', info:'capacidad 190.297 m³ (AAI pág 20) · ratificar con resolución hidráulica 10/10/2025' },
-      'toma-i':   { name:'Toma industrial', info:'204.697 m³/año · caudal máx 11,5 l/s con válvula reguladora' },
-      campus:     { name:'Doble red del campus', info:'doméstica 5.311 m³/año (4,3 l/s) · industrial 204.697 m³/año (11,5 l/s)' },
+      canal:        { n:'Canal Imperial', t:'principal · 204.697 m³/a · máx 23,6 l/s (pág. 45) · jun 40.939 / jul 81.879 / ago 81.879 m³' },
+      balsa:        { n:'Balsa de regulación', t:'190.297 m³ junto al canal (pág. 20, res. hidráulica 10/10/2025)' },
+      'toma-canal': { n:'Toma principal', t:'23,6 l/s sostenidos hasta 56 l/s de punta estival' },
+      'toma-reserva':{ n:'Fuente de reserva', t:'red Ayto. Zaragoza · máx 11,5 l/s (pág. 45)' },
+      separadores:  { n:'Separadores de hidrocarburos', t:'7 × 70 m³ · reciben pluviales de toda la parcela (pág. 44)' },
+      reservorio1:  { n:'Reservorio 1', t:'71.475,5 m³ útil (pág. 46)' },
+      reservorio2:  { n:'Reservorio 2', t:'71.065,1 m³ útil (pág. 46)' },
+      pta:          { n:'PTA', t:'clarificación → ultrafiltración → osmosis inversa · químico anual: bisulfito 6.296 kg, antiincrustante 4.098 kg, hipoclorito 5.142 kg' },
+      tanques:      { n:'Parque de tanques', t:'OI 5×2.311 = 11.555 · PCI 2×250 = 500 · clarif. 1.046 · UF 1.510 · belly 19 tanques 13.229 m³ (pág. 46)' },
+      campus:       { n:'7 naves', t:'evaporativo solo con T exterior > 29,4 °C · 5 ciclos · AHUs laterales (pág. 44)' },
+      barranco:     { n:'Barranco de Las Casetas', t:'tributario del Ebro · recibe salmuera + sobrellenado · CHE favorable (exps. 2025-S-433 / 2024-OU-448)' },
+      salmuera:     { n:'Salmuera', t:'rechazo de OI + sobrellenado · temperatura sin incremento tras OI (pág. 29)' },
+      san:          { n:'Sanitarias', t:'5.310 m³/a · red Empresarium · control bimestral RD 162/2002' },
     };
-    const read = (k) => { const d = INFO[k]; if (d) api.readout(`${d.name} · ${d.info}`); };
+    const read = (k) => { const d = INFO[k]; if (d) api.readout(`${d.n} · ${d.t}`); };
     for (const k of Object.keys(INFO)) {
-      const el = stage.querySelector(`#agua-${k}`);
+      const el = stage.querySelector(`#wc-${k}`);
       if (!el) continue;
-      el.classList.add('hoverable');
-      el.addEventListener('click', () => { read(k); api.flash(el, 1100); });
+      el.classList.add('hit');
+      el.addEventListener('click', () => { read(k); api.flash(el, 1200); });
     }
-
-    // demo: animación de caudal*
-    const st = { t: 0 };
-    const demo = () => {
-      for (const p of pipes) { p.classList.add('flow'); }
-      api.after(1200, () => pipes.forEach(p => p.classList.remove('flow')));
-      read('campus');
-      return true;
-    };
+    const seq = ['#wc-toma-canal', '#wc-separadores', '#wc-reservorio1', '#wc-pta', '#wc-tanques', '#wc-campus', '#wc-salmuera'];
+    let si = 0;
+    const step = () => { const el = stage.querySelector(seq[si]); if (el) api.flash(el, 860); read(seq[si].replace('#wc-','')); si = (si+1)%seq.length; };
+    api.every(1400, () => step());
     return {
-      key: (e) => (e.key === ' ' || e.key === 'Enter') ? (demo(), true) : false,
-      demo: () => api.every(2200, () => demo()),
+      key: (e) => ((e.key===' '||e.key==='Enter') ? (step(), true) : false),
+      demo: () => api.every(1400, () => step()),
     };
   },
 });
