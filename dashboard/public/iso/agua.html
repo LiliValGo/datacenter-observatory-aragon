@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAR — El viaje del agua</title>
+<title>CAR — Capítulo Agua (4 figuras)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
 <style>
   :root {
@@ -528,6 +528,218 @@ FIGS.push({
       key: (e) => ((e.key===' '||e.key==='Enter') ? (step(), true) : false),
       demo: () => api.every(1400, () => step()),
     };
+  },
+});
+
+/* CAPÍTULO AGUA — figuras 2, 3 y 4:
+   2 · El vertido: Barranco de Las Casetas vs Val de las Vacas (corte geológico)
+   3 · La fábrica de agua (PTA): cadena de tratamiento + dosificación química
+   4 · El skyline de almacenamiento (parque de tanques a escala) */
+
+/* ———— FIG 2 · EL VERTIDO ———— */
+FIGS.push({
+  id: 'vertido', name: 'El vertido · barrancos', hint: 'clic en cada barranco / freático · espacio = verter',
+  aria: 'Corte geológico comparando los dos barrancos candidatos al vertido: Val de las Vacas (impermeable, descartado) y Las Casetas (permeable, elegido), con el nivel freático a 11–18 m y la conductividad del vertido.',
+  css: `
+    [data-fig="vertido"] .hit { cursor:pointer; }
+    [data-fig="vertido"] .hit:hover { filter:brightness(1.17); }
+    [data-fig="vertido"] .strata-i { fill:${RW.mix(8)}; stroke:var(--detail); stroke-width:.6; vector-effect:non-scaling-stroke; }
+    [data-fig="vertido"] .strata-p { fill:${RW.mix(26)}; stroke:var(--detail); stroke-width:.6; vector-effect:non-scaling-stroke; }
+    [data-fig="vertido"] .freatico { stroke:var(--accent-hi); stroke-width:1.6; stroke-dasharray:6 4; vector-effect:non-scaling-stroke; fill:none; opacity:.9; transition:opacity .4s; }
+    [data-fig="vertido"] .vert-pipe { fill:url(#rw-litcyl); }
+    [data-fig="vertido"] .fall { transition:opacity .4s; opacity:0; }
+    [data-fig="vertido"] .fall.go { opacity:1; }
+  `,
+  mount(stage, api) {
+    const K = api.iso.frame([[-10,-10,0],[210,-10,0],[-10,120,0],[210,120,0],[0,0,52],[200,0,52],[105,60,60]], 0.08);
+    const { P, TOP, FRONT, SIDE } = K, KIT = RW.kit(K);
+    let svg = RW.defs;
+
+    // — corte geológico: bloque con dos mitades —
+    const GW = 200, GD = 90, GH = 40;
+    svg += KIT.box(-2, -2, 0, GW+4, GD+4, 6, 3);
+    // mitad IZQUIERDA: Val de las Vacas (impermeable — lutitas y yesos, tono oscuro)
+    svg += `<g id="v-lasvacas" class="hit">`;
+    for (let i = 0; i < 5; i++) svg += `<g transform="${FRONT(-2, GD, 6 + i*6.8)}"><rect class="strata-i" x="0" y="0" width="${GW/2}" height="6.2"/></g>`;
+    // barranco shallow on top (rebaje)
+    svg += `<g transform="${TOP(0,0,6)}"><rect class="strata-i" x="14" y="20" width="66" height="50" rx="6" style="opacity:.55"/></g></g>`;
+    svg += `<g transform="${FRONT(-2, GD, 6)}"><text class="rw-txt" font-size="5.4" x="8" y="-3">BARRANCO VAL DE LAS VACAS · descartado</text>
+      <text class="sub" x="8" y="8" font-size="5.4">lutitas + yesos · baja infiltración</text></g>`;
+    // mitad DERECHA: Las Casetas (permeable — terrazas cuaternarias)
+    svg += `<g id="v-lascasetas" class="hit">`;
+    for (let i = 0; i < 5; i++) svg += `<g transform="${FRONT(GW/2, GD, 6 + i*6.8)}"><rect class="strata-p" x="0" y="0" width="${GW/2}" height="6.2"/></g>`;
+    svg += `<g transform="${TOP(0,0,6)}"><rect class="strata-p" x="112" y="20" width="66" height="50" rx="6" style="opacity:.5"/></g></g>`;
+    svg += `<g transform="${FRONT(GW/2, GD, 6)}"><text class="rw-txt" font-size="5.4" x="8" y="-3">BARRANCO DE LAS CASETAS · elegido</text>
+      <text class="sub" x="8" y="8" font-size="5.4">terrazas fluviales · alta permeabilidad → recarga acuífero</text></g>`;
+
+    // — caño de vertido que cae sobre Las Casetas
+    svg += `<g id="v-pipe" class="hit">
+      <g transform="${FRONT(GW*0.72, GD, 6)}"><rect class="vert-pipe" x="10" y="-34" width="4" height="34" rx="2"/></g>
+      <path id="v-fall" class="fall" d="M${P(GW*0.72+12, GD-2, 4).map(n=>n.toFixed(1)).join(' ')} L${P(GW*0.72+12, GD-2, 30).map(n=>n.toFixed(1)).join(' ')}" stroke="var(--accent)" stroke-width="2.4" fill="none" vector-effect="non-scaling-stroke"/>
+      <g transform="${FRONT(GW*0.72-16, GD, 44)}"><text class="rw-txt" font-size="4.6" fill="var(--accent-hi)" x="0" y="0">salmuera · 4.717,3 µS/cm</text></g>
+    </g>`;
+
+    // — nivel freático (línea discontinua a 11–18 m) —
+    svg += `<path id="v-free" class="freatico" d="M${P(6, GD/2, 30).map(n=>n.toFixed(1)).join(' ')} C ${P(60, GD/2, 26).map(n=>n.toFixed(1)).join(' ')} ${P(130, GD/2, 28).map(n=>n.toFixed(1)).join(' ')} ${P(196, GD/2, 30).map(n=>n.toFixed(1)).join(' ')}"/>`;
+    svg += `<g transform="${FRONT(-2, GD, 32)}"><text class="rw-txt" font-size="4.6" fill="var(--accent-hi)" x="0" y="-4">nivel freático 11–18 m (pozos > 1,5 km)</text></g>`;
+
+    stage.setAttribute('viewBox', K.viewBox);
+    stage.innerHTML = svg;
+
+    const INFO = {
+      lasvacas:  { n:'Val de las Vacas', t:'descartado · lutitas y yesos impermeables → el vertido quedaría en superficie (pág. 29)' },
+      lascasetas:{ n:'Las Casetas', t:'elegido · terrazas permeables → infiltración y recarga · cauce DISCONTINUO recibe vertido CONTINUO (pág. 29)' },
+      pipe:      { n:'Salmuera vertida', t:'conductividad 4.717,3 µS/cm · similar hidroquímica a aguas subterráneas locales (pág. 29)' },
+      free:      { n:'Nivel freático', t:'11–18 m bajo el cauce · pozos y sondeos a > 1,5 km · margen de inocuidad según el estudio' },
+    };
+    const read = (k) => { const d = INFO[k]; if (d) api.readout(`${d.n} · ${d.t}`); };
+    for (const k of Object.keys(INFO)) {
+      const el = stage.querySelector(k === 'free' ? '#v-free' : `#v-${k}`);
+      if (!el) continue;
+      el.classList.add('hit');
+      el.addEventListener('click', () => { read(k); api.flash(el, 1100); });
+    }
+    let go = true;
+    const fall = stage.querySelector('#v-fall');
+    const render = () => fall.classList.toggle('go', go);
+    render();
+    return {
+      key: (e) => (e.key===' '||e.key==='Enter') ? (go=!go, render(), read('pipe'), true) : false,
+      demo: () => api.every(2000, () => { go=!go; render(); }),
+    };
+  },
+});
+
+/* ———— FIG 3 · LA FÁBRICA DE AGUA (PTA) ———— */
+FIGS.push({
+  id: 'pta', name: 'La fábrica de agua · PTA', hint: 'clic en etapas / química / salmuera',
+  aria: 'La planta de tratamiento como máquina: tres etapas (clarificación, ultrafiltración, osmosis inversa), dosificación química anual y salida de salmuera al barranco.',
+  css: `
+    [data-fig="pta"] .hit { cursor:pointer; }
+    [data-fig="pta"] .hit:hover { filter:brightness(1.16); }
+    [data-fig="pta"] .stage-lit { fill:url(#rw-lit); }
+  `,
+  mount(stage, api) {
+    const K = api.iso.frame([[-8,-8,0],[150,-8,0],[-8,100,0],[150,100,0],[0,0,44],[140,0,44],[70,50,52]], 0.08);
+    const { P, TOP, FRONT, SIDE } = K, KIT = RW.kit(K);
+    let svg = RW.defs;
+    svg += KIT.ground(70, 48, 88, 60);
+
+    // cuerpo de la planta
+    svg += `<g id="p-body" class="hit">${KIT.box(6, 10, 0, 96, 56, 22, 3)}</g>`;
+    // tres etapas como tanques interiores sobre cubierta
+    const stages = [
+      { x: 16, y: 24, label: 'CLARIFICACIÓN', sub: '2 × 523 m³' },
+      { x: 48, y: 24, label: 'ULTRAFILT.',  sub: '2 × 755 m³' },
+      { x: 80, y: 24, label: 'OSMOSIS INV.', sub: '5 × 2.311 m³' },
+    ];
+    for (const s of stages) {
+      svg += `<g id="p-${s.label.slice(0,4)}" class="hit">
+        ${KIT.box(s.x, s.y, 22, 22, 22, 12, 2)}
+        <g transform="${FRONT(s.x, s.y+22, 34)}"><text class="rw-txt" x="2" y="5" font-size="5.6">${s.label}</text></g>
+        <g transform="${FRONT(s.x, s.y+22, 34)}"><text class="sub" x="2" y="10.4" font-size="4.6">${s.sub}</text></g>
+      </g>`;
+    }
+    // tolva de química arriba (dosificación)
+    svg += `<g id="p-quim" class="hit">
+      ${KIT.box(30, 4, 0, 34, 12, 10, 2)}
+      <g transform="${FRONT(30, 16, 10)}"><text class="rw-txt" font-size="5.4" x="2" y="-2">DOSIFICACIÓN ANUAL</text>
+      <text class="sub" x="2" y="5" font-size="4.8">bisulfito 6.296 kg · antiincrustante 4.098 kg · hipoclorito 5.142 kg</text></g>
+    </g>`;
+    // conducto química → planta
+    svg += `<g transform="${TOP(0,0,10)}"><rect class="wpipe" x="44" y="12" width="5" height="12"/></g>`;
+    // salmuera sale por el lado derecho hacia abajo
+    svg += `<g id="p-salmuera" class="hit">
+      <g transform="${FRONT(102, 66, 8)}"><rect class="rw-litcyl" x="0" y="0" width="3.4" height="22" rx="1.6"/></g>
+      <g transform="${FRONT(108, 66, 12)}"><text class="rw-txt" font-size="4.6" fill="var(--accent-hi)" x="0" y="0">salmuera → barranco</text></g>
+    </g>`;
+    // agua tratada sale arriba a la derecha (11.555 m³)
+    svg += `<g transform="${FRONT(6, 66, 26)}"><text class="rw-txt" font-size="4.6" fill="var(--accent-hi)" x="0" y="0">agua tratada → tanques OI · 11.555 m³ (5 × 2.311)</text></g>`;
+
+    stage.setAttribute('viewBox', K.viewBox);
+    stage.innerHTML = svg;
+
+    const INFO = {
+      body:{ n:'PTA · 3 etapas', t:'clarificación → ultrafiltración → osmosis inversa (pág. 44)' },
+      CLAR:{ n:'Clarificación', t:'2 tanques × 523 m³ = 1.046 m³ · primer paso del agua bruta (pág. 46)' },
+      ULTR:{ n:'Ultrafiltración', t:'2 tanques × 755 m³ = 1.510 m³ · segundo paso (pág. 46)' },
+      OSMO:{ n:'Osmosis inversa', t:'5 tanques × 2.311 m³ = 11.555 m³ · rechazo = salmuera al barranco (pág. 46)' },
+      quim:{ n:'Dosificación química', t:'bisulfito sódico 6.296 kg/a · antiincrustante 4.098 kg/a · hipoclorito 5.142 kg/a · limpiadores de membrana 2.649 kg/a (pág. 44)' },
+      salmuera:{ n:'Salmuera', t:'rechazo del tratamiento · temperatura SIN incremento tras OI (pág. 29)' },
+    };
+    const read = (k) => { const d = INFO[k]; if (d) api.readout(`${d.n} · ${d.t}`); };
+    for (const k of Object.keys(INFO)) {
+      const sel = { body:'#p-body', CLAR:'#p-CLAR', ULTR:'#p-ULTR', OSMO:'#p-OSMO', quim:'#p-quim', salmuera:'#p-salmuera' }[k];
+      const el = stage.querySelector(sel);
+      if (!el) continue;
+      el.classList.add('hit');
+      el.addEventListener('click', () => { read(k); api.flash(el, 1100); });
+    }
+    return { key:(e)=>((e.key===' '||e.key==='Enter')?(read('body'),true):false), demo:()=>api.every(2600,()=>read(['body','CLAR','ULTR','OSMO','quim','salmuera'][Math.floor(Math.random()*6)])) };
+  },
+});
+
+/* ———— FIG 4 · SKYLINE DE ALMACENAMIENTO ———— */
+FIGS.push({
+  id: 'tanques', name: 'El skyline de almacenamiento', hint: 'clic en cada familia de tanques · espacio = totales',
+  aria: 'Todos los depósitos de agua del campus dibujados a escala relativa: dos reservorios gigantes de 71.000 m³, tanques de osmosis inversa, PCI, clarificación, ultrafiltración y belly tanks de las naves.',
+  css: `
+    [data-fig="tanques"] .hit { cursor:pointer; }
+    [data-fig="tanques"] .hit:hover { filter:brightness(1.16); }
+  `,
+  mount(stage, api) {
+    const K = api.iso.frame([[-8,-8,0],[170,-8,0],[-8,90,0],[170,90,0],[0,0,60],[160,0,60],[80,45,66]], 0.07);
+    const { TOP, FRONT } = K, KIT = RW.kit(K);
+    let svg = RW.defs;
+    svg += KIT.ground(80, 44, 96, 52);
+
+    // reservorios gigantes (izq): r proporcional a sqrt(volumen)
+    svg += `<g id="t-res1" class="hit">${KIT.cyl(34, 46, 0, 21, 26)}</g>
+      <g transform="${TOP(34,46,26.4)}"><text x="34" y="46" text-anchor="middle" class="rw-txt" font-size="7.6">RES-1</text>
+      <text x="34" y="54" text-anchor="middle" class="sub" font-size="5.8">71.475,5 m³</text></g>`;
+    svg += `<g id="t-res2" class="hit">${KIT.cyl(72, 46, 0, 20.9, 26)}</g>
+      <g transform="${TOP(72,46,26.4)}"><text x="72" y="46" text-anchor="middle" class="rw-txt" font-size="7.6">RES-2</text>
+      <text x="72" y="54" text-anchor="middle" class="sub" font-size="5.8">71.065,1 m³</text></g>`;
+
+    // familia OI: 5 cilindros
+    svg += `<g id="t-oi" class="hit">`;
+    for (let i=0;i<5;i++) svg += KIT.cyl(98 + i*8, 60, 0, 4.4, 15);
+    svg += `<g transform="${TOP(0,0,15.4)}"><text x="110" y="64" class="rw-txt" font-size="5.4" text-anchor="middle">OI · 11.555 m³</text></g></g>`;
+    // belly: 10 visibles (19 reales)
+    svg += `<g id="t-belly" class="hit">`;
+    for (let i=0;i<10;i++) svg += KIT.cyl(100 + i*5.6, 38, 0, 2.1, 6.4);
+    svg += `<g transform="${TOP(0,0,6.8)}"><text x="114" y="32" class="rw-txt" font-size="5.4" text-anchor="middle">belly ×19 · 13.229 m³</text></g></g>`;
+    // PCI + clarif + UF compactos a la derecha
+    svg += `<g id="t-pci" class="hit">${KIT.box(146, 34, 0, 8, 8, 9, 1.4)}</g>
+      <g transform="${FRONT(146, 42, 9)}"><text class="sub" x="0" y="3.6" font-size="4.8">PCI 500</text></g>`;
+    svg += `<g id="t-clar" class="hit">${KIT.cyl(146, 58, 0, 5.4, 12)}</g>
+      <g transform="${FRONT(146, 64, 12.4)}"><text class="sub" x="6" y="0" font-size="4.8">clarif. 1.046</text></g>`;
+    svg += `<g id="t-uf" class="hit">${KIT.cyl(158, 58, 0, 6.2, 13.6)}</g>
+      <g transform="${FRONT(158, 64, 14)}"><text class="sub" x="6" y="0" font-size="4.8">UF 1.510</text></g>`;
+
+    stage.setAttribute('viewBox', K.viewBox);
+    stage.innerHTML = svg;
+
+    const INFO = {
+      res1: { n:'Reservorio 1', t:'71.475,5 m³ · agua bruta: canal + pluviales + purgas (pág. 46)' },
+      res2: { n:'Reservorio 2', t:'71.065,1 m³ · juntos regulan 142.540 m³ — el 70% de la toma anual (est.)' },
+      oi:   { n:'Tanques de ósmosis inversa', t:'5 × 2.311 = 11.555 m³ de agua tratada lista para refrigerar (pág. 46)' },
+      belly:{ n:'Belly tanks de naves', t:'19 tanques: 18×677 m³ (naves grandes) + 3×381 (nave B) = 13.229 m³ (pág. 46)' },
+      pci:  { n:'Tanques PCI', t:'2 × 250 = 500 m³ de acero · protección contra incendios (pág. 45)' },
+      clar: { n:'Clarificación', t:'2 × 523 = 1.046 m³ (pág. 46)' },
+      uf:   { n:'Ultrafiltración', t:'2 × 755 = 1.510 m³ (pág. 46)' },
+    };
+    const read = (k) => { const d = INFO[k]; if (d) api.readout(`${d.n} · ${d.t}`); };
+    const MAP = { res1:'#t-res1', res2:'#t-res2', oi:'#t-oi', belly:'#t-belly', pci:'#t-pci', clar:'#t-clar', uf:'#t-uf' };
+    for (const k of Object.keys(MAP)) {
+      const el = stage.querySelector(MAP[k]);
+      if (!el) continue;
+      el.classList.add('hit');
+      el.addEventListener('click', () => { read(k); api.flash(el, 1100); });
+    }
+    let i = 0; const ks = Object.keys(MAP);
+    return { key:(e)=>((e.key===' '||e.key==='Enter')?(read(ks[i++ % ks.length]),true):false),
+      demo:()=>api.every(2400,()=>{read(ks[i++ % ks.length]);}) };
   },
 });
 
