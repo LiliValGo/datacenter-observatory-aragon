@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAR — Capítulo Agua (4 figuras)</title>
+<title>CAR — Capítulo Agua</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
 <style>
   :root {
@@ -160,7 +160,7 @@
 </div>
 <script>
   // Gallery settings: palette 'ember' | 'city' | your own [[name, darkAccent, darkHi, lightAccent, lightHi], ...]
-  window.GALLERY = { palette: [['Agua','#38bdf8','#a5f3fc','#38bdf8','#a5f3fc']], autoDemo: true, storageKey: 'iso-agua-full' };
+  window.GALLERY = { palette: [['Agua','#38bdf8','#a5f3fc','#38bdf8','#a5f3fc']], autoDemo: false, storageKey: 'iso-agua-slices' };
   const FIGS = [];
 </script>
 <!-- FIGURES: one <script> per figure, each calling FIGS.push({...}). Order here = Fig 1, 2, 3 ... -->
@@ -392,7 +392,7 @@ FIGS.push({
       </g>
       <g transform="${FRONT(0, 41, 5)}">
         <text x="8" y="6" class="rw-txt" font-size="7.4">CANAL IMPERIAL DE ARAGÓN</text>
-        <text x="10" y="12.8" class="sub">204.697 m³/a · máx 23,6 l/s · puntería 56 l/s estival</text>
+        
       </g>
     </g>`;
 
@@ -429,8 +429,6 @@ FIGS.push({
       svg += `<g id="wc-reservorio${ri+1}" class="hit">
         ${KIT.cyl(r.x, r.y, 1, r.r, 12)}
         <g transform="${TOP(r.x, r.y, 13.4)}">
-          <text x="${r.x}" y="${r.y}" text-anchor="middle" class="rw-txt" font-size="6.6">RES ${ri+1}</text>
-          <text x="${r.x}" y="${r.y+7}" text-anchor="middle" class="sub">${r.vol}</text>
         </g>
       </g>`;
     }
@@ -480,7 +478,7 @@ FIGS.push({
       </g>
       <g transform="${TOP(0,0,0)}">
         <text x="10" y="196" class="rw-txt" font-size="7.4">BARRANCO DE LAS CASETAS → río Ebro</text>
-        <text x="10" y="202" class="sub" text-anchor="start">informe vinculante CHE favorable · exp. 2025-S-433</text>
+        
       </g>
     </g>`;
     /* 9 · SALMUERA vertical PTA→barranco */
@@ -523,7 +521,6 @@ FIGS.push({
     const seq = ['#wc-toma-canal', '#wc-separadores', '#wc-reservorio1', '#wc-pta', '#wc-tanques', '#wc-campus', '#wc-salmuera'];
     let si = 0;
     const step = () => { const el = stage.querySelector(seq[si]); if (el) api.flash(el, 860); read(seq[si].replace('#wc-','')); si = (si+1)%seq.length; };
-    api.every(1400, () => step());
     return {
       key: (e) => ((e.key===' '||e.key==='Enter') ? (step(), true) : false),
       demo: () => api.every(1400, () => step()),
@@ -1155,6 +1152,30 @@ const AUDIO = (() => {
   new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   if (mq.addEventListener) mq.addEventListener('change', apply);
   apply();
+})();
+</script>
+
+<script>
+(function(){
+  // parent → iframe: cambiar de figura simulando clic en el nav lateral
+  window.addEventListener('message', function(e){
+    var want = e.data && e.data.isoFig; if (!want) return;
+    var map = { aguacompleta:'viaje', vertido:'vertido', pta:'fábrica', tanques:'skyline' };
+    var key = map[want] || want;
+    var btns = Array.prototype.slice.call(document.querySelectorAll('#nav button, .nav button, button'));
+    var b = btns.find(function(x){ return x.textContent.toLowerCase().includes(key); });
+    if (b) b.click();
+  });
+  // iframe → parent: avisar de la figura activa
+  setInterval(function(){
+    var st = document.getElementById('stage');
+    if (st && st.dataset && st.dataset.fig) {
+      if (window.__lastFig !== st.dataset.fig) {
+        window.__lastFig = st.dataset.fig;
+        parent.postMessage({ isoFigId: st.dataset.fig }, '*');
+      }
+    }
+  }, 400);
 })();
 </script>
 </body>

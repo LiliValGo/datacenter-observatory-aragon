@@ -7,6 +7,10 @@ import React, { useEffect, useState } from "react";
    Sin prensa, sin cronología. */
 
 type DataRow = { k: string; v: string; src?: "aai" | "est" };
+type SubFig = {
+  figId: string; label: string; title: string; subtitle: string; intro: string;
+  data: DataRow[]; impacts: Impact; nota: string;
+};
 type Impact = { pos?: string[]; neg?: string[] };
 
 const CHAPTERS: {
@@ -16,9 +20,10 @@ const CHAPTERS: {
   subtitle: string;
   intro: string;
   figure?: string;
-  data: DataRow[];
-  impacts: Impact;
-  nota: string;
+  figures?: SubFig[];
+  data?: DataRow[];
+  impacts?: Impact;
+  nota?: string;
 }[] = [
   {
     id: "obra-civil",
@@ -54,43 +59,114 @@ const CHAPTERS: {
     id: "agua",
     tab: "02 · Agua",
     title: "El viaje del agua",
-    subtitle: "Del Canal Imperial a las naves — con 13 gestos hídricos",
+    subtitle: "Del Canal Imperial a las naves — y de vuelta al barranco",
     intro:
-      "Cuatro fuentes alimentan una cadena de tratamiento completa y dos vertidos controlados. El consumo evaporativo solo se activa cuando la temperatura supera 29,4 °C; el resto del año la refrigeración es con aire. Las dos tomas (canal + reserva municipal) pueden derrochar caudal sin exceder techos Tasados.",
+      "El campus necesita agua sobre todo para refrescar las máquinas cuando hace calor. Este capítulo se recorre en 4 figuras: de dónde sale, cómo la depura, dónde la guarda y a dónde va la usada. Cambia de figura con los botones Fig 1–4 (o las flechas del teclado).",
     figure: "/iso/agua.html",
-    data: [
-      { k: "Fuente principal · Canal Imperial", v: "204.697 m³/a · máx 23,6 l/s", src: "aai" },
-      { k: "Fuente reserva · Ayto. Zaragoza", v: "máx 11,5 l/s", src: "aai" },
-      { k: "Pluviales aprovechadas", v: "137.290 m³/a", src: "aai" },
-      { k: "Purgas devueltas al sistema", v: "47.925 m³/a (5 ciclos)", src: "aai" },
-      { k: "Red doméstica (sanitario + PCI)", v: "5.310 m³/a · máx 4,3 l/s", src: "aai" },
-      { k: "Cadena de tratamiento", v: "clarificación → UF → osmosis inversa", src: "aai" },
-      { k: "Balsa de regulación", v: "190.297 m³", src: "aai" },
-      { k: "Reservorios en planta", v: "2 × ~71.270 m³ total", src: "aai" },
-      { k: "Parque de tanques OI", v: "11.555 m³ (5 × 2.311)", src: "aai" },
-      { k: "Belly tanks de naves", v: "19 tanques · 13.229 m³", src: "aai" },
-      { k: "Química anual (bisulfito)", v: "6.296 kg + antiincrustante 4.098 kg", src: "aai" },
-      { k: "Vertido de salmuera", v: "Barranco de Las Casetas (CHE favorable)", src: "aai" },
-      { k: "Cláusula", v: "Concesión riego Forestalia: NO concedida aún", src: "aai" },
+    figures: [
+      {
+        figId: "aguacompleta", label: "Fig 1 · El viaje",
+        title: "El viaje del agua", subtitle: "De dónde sale el agua",
+        intro: "El campus bebe de cuatro sitios: el Canal Imperial de Aragón (el canal histórico que riega la ribera del Ebro), la red de Zaragoza como reserva, la lluvia que cae sobre la parcela y una toma potable pequeña para las personas. Solo refrigera con agua cuando hace más de 29,4 °C; el resto del año refrigera solo con aire.",
+        data: [
+          { k: "Agua de riego (Canal Imperial)", v: "204.697 m³ al año", src: "aai" },
+          { k: "…equivale a", v: "~82 piscinas olímpicas al año (est.)", src: "est" },
+          { k: "Agua de reserva (red de Zaragoza)", v: "hasta 11,5 litros por segundo", src: "aai" },
+          { k: "Agua de lluvia aprovechada", v: "137.290 m³ al año", src: "aai" },
+          { k: "Agua potable para personas", v: "5.310 m³ al año", src: "aai" },
+        ],
+        impacts: {
+          neg: [
+            "Casi toda la toma del canal se concentra en 3 meses de calor — justo cuando los campos más la necesitan.",
+            "El permiso para usar agua de riego de una finca vecina (Forestalia) fue rechazado: aún no les pertenece.",
+          ],
+          pos: [
+            "Las tomas tienen válvulas limitadoras: por ley no pueden robar presión a los vecinos.",
+            "Se aprovecha la lluvia del techo y del aparcamiento: casi la mitad de lo que toma del canal.",
+            "Refrigerar con aire es el modo habitual: el agua es la excepción.",
+          ],
+        },
+        nota: "Piscinas olímpicas: 2.500 m³ cada una (cálculo propio, pág. 45 de la AAI).",
+      },
+      {
+        figId: "pta", label: "Fig 2 · Cómo la depura",
+        title: "Una depuradora industrial dentro del campus",
+        subtitle: "Tres pasos para que el agua de riego sirva en una máquina de precisión",
+        intro: "El agua del canal lleva tierra y sales. Antes de usarse pasa por una pequeña planta con tres pasos, como una cascada de filtros cada vez más finos: primero asentar la tierra, luego colar lo microscópico, y por último separar las sales a presión.",
+        data: [
+          { k: "Paso 1 · Clarificación", v: "asentar la tierra (1.046 m³)", src: "aai" },
+          { k: "Paso 2 · Ultrafiltración", v: "colar partículas (1.510 m³)", src: "aai" },
+          { k: "Paso 3 · Ósmosis inversa", v: "separar sales a presión (11.555 m³)", src: "aai" },
+          { k: "Química añadida al año", v: "~15 toneladas entre tres productos", src: "aai" },
+          { k: "Reutilización", v: "el agua se recicla 5 veces antes de renovarse", src: "aai" },
+        ],
+        impacts: {
+          neg: [
+            "La ósmosis deja dos aguas: una limpia y otra muy cargada de sales (la «salmuera») que hay que desechar en algún sitio (Fig 4).",
+            "Los filtros de membrana se limpian con productos específicos 2.649 kg/año más.",
+          ],
+          pos: [
+            "Gracias a esta planta, un canal de riego puede alimentar la instalación: sin ella haría falta agua potable, más cara y escasa.",
+            "Reciclar el agua 5 veces multiplica el rendimiento de cada metro cúbico tomado.",
+          ],
+        },
+        nota: "Ósmosis inversa: membrana tan fina que solo deja pasar moléculas de agua; las sales quedan atrás.",
+      },
+      {
+        figId: "tanques", label: "Fig 3 · Dónde la guarda",
+        title: "Dos piscinas gigantes para un campus entero",
+        subtitle: "El almacenamiento da margen al sistema",
+        intro: "El campus guarda su agua en depósitos de todos los tamaños. Los protagonistas son dos reservorios de más de 71.000 m³ cada uno — unas 28 piscinas olímpicas cada uno. Son el colchón que permite tomar agua del canal en verano sin quedarse corto.",
+        data: [
+          { k: "Reservorio 1", v: "71.475 m³ (~28 piscinas, est.)", src: "aai" },
+          { k: "Reservorio 2", v: "71.065 m³ (~28 piscinas, est.)", src: "aai" },
+          { k: "Tanques de agua tratada", v: "11.555 m³ (5 depósitos)", src: "aai" },
+          { k: "Tanques dentro de las naves", v: "13.229 m³ (19 depósitos)", src: "aai" },
+          { k: "Tanques contra incendios", v: "500 m³ (2 depósitos)", src: "aai" },
+        ],
+        impacts: {
+          neg: [
+            "La toma anual (204.697 m³) supera la capacidad de la balsa junto al canal (190.297 m³): el sistema depende de aportes continuos del canal.",
+            "Mantener ~170.000 m³ almacenados exige vigilancia, control de algas y de fugas permanente.",
+          ],
+          pos: [
+            "La reserva aguanta picos de calor y cortes puntuales del canal sin quedarse sin refrigeración.",
+            "Cada nave tiene su tanque propio (autonomía local); los de incendios son independientes del sistema de refrigeración.",
+          ],
+        },
+        nota: "Los dos reservorios juntos guardan ~7 de cada 10 m³ que el campus toma del canal en un año (cálculo propio).",
+      },
+      {
+        figId: "vertido", label: "Fig 4 · A dónde va la usada",
+        title: "El agua sobrante acaba en un barranco seco",
+        subtitle: "La parte más discutida del capítulo agua",
+        intro: "Al depurar el agua sobra una parte muy cargada de sales (la «salmuera»). Se vierte al Barranco de Las Casetas, un canal natural normalmente seco que desemboca en el Ebro. La Administración de la cuenca (CHE) dio permiso, pero es el punto más delicado del estudio hídrico.",
+        data: [
+          { k: "Dónde desemboca", v: "Barranco de Las Casetas → río Ebro", src: "aai" },
+          { k: "Por qué ese barranco", v: "su terreno deja infiltrar el agua", src: "aai" },
+          { k: "El agua vertida es", v: "más salada de lo normal", src: "aai" },
+          { k: "El acuífero está a", v: "11–18 metros de profundidad", src: "aai" },
+          { k: "Autorización", v: "informe favorable de la CHE", src: "aai" },
+        ],
+        impacts: {
+          neg: [
+            "Un cauce normalmente seco recibirá agua de forma continua: en estiaje, sin lluvia que diluya, las sales se concentran.",
+            "Si la salmuera alcanza el acuífero, podría alterar el agua subterránea de los pueblos cercanos.",
+            "La permeabilidad del terreno — la misma que lo hizo atractivo — acerca el vertido al acuífero.",
+          ],
+          pos: [
+            "La CHE estudió dos barrancos y solo autorizó el que sus técnicos consideraron apto.",
+            "La profundidad del acuífero (11–18 m) da margen, según el estudio, para un impacto limitado.",
+            "Los vertidos se controlan por ley cada 2 meses con límites exigibles.",
+          ],
+        },
+        nota: "El mejor ejemplo del equilibrio del proyecto: cada argumento de inocuidad tiene su contrapeso ambiental.",
+      },
     ],
-    impacts: {
-      neg: [
-        "204.697 m³/año nuevos sobre la red de Empresarium: puede haber ligera pérdida de presión en algunos puntos (informe municipal, pág. 10).",
-        "Toma anual mayor que la capacidad de la propia balsa: obliga a reposiciones continuas del caudal del Canal.",
-        "Concesión de riego como fuente secundaria SIN resolver por CHE — el proyecto queda solo con la red municipal como principal.",
-        "En episodios de sequía: competencia por caudales con el riego agrícola aguas abajo (riesgo señalado por ecologistas en alegaciones).",
-      ],
-      pos: [
-        "Caudales tasados por válvula reguladora: la AAI garantiza el nivel de servicio de la red municipal.",
-        "Balsa propia evita pedir agua extra al sistema municipal en punta.",
-        "Control bimestral del vertido y prohibición expresa de vertidos sin autorización (cond. CHE).",
-      ],
-    },
-    nota: "Contadores y tasa anual de agua: obligatorios por el condicionado 2.2 de la AAI.",
   },
-  {
+    {
     id: "energia",
-    tab: "03 · Energía",
+    tab: "06 · Energía",
     title: "3.279,97 GWh y sus lámparas",
     subtitle: "Red pública, solar flotante y respaldo diésel",
     intro:
@@ -124,7 +200,7 @@ const CHAPTERS: {
   },
   {
     id: "socio",
-    tab: "04 · Impacto agrupado",
+    tab: "07 · Impacto agrupado",
     title: "Impacto socioeconómico generalizado",
     subtitle: "Cómo se reparte entre territorio, economía y biodiversidad",
     intro:
@@ -179,11 +255,40 @@ function ImpactList({ items, kind }: { items: string[]; kind: "pos" | "neg" }) {
 
 export default function ImpactViewer() {
   const [idx, setIdx] = useState(0);
+  const [subIdx, setSubIdx] = useState(0);
   const ch = CHAPTERS[idx];
+  const figures = ch.figures ?? null;
+  const sub = figures ? figures[Math.min(subIdx, figures.length - 1)] : null;
+  const view = sub ?? ch;
+
+  const iframeRef = React.useRef<HTMLIFrameElement>(null);
+  // parent → iframe: pedir figura
+  React.useEffect(() => {
+    if (!figures) return;
+    const w = iframeRef.current?.contentWindow;
+    if (w) { w.postMessage({ isoFig: sub?.figId }, "*"); }
+  }, [figures, sub?.figId, idx]);
+  // iframe → parent: figura activa (si el usuario navega dentro del visor)
+  React.useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.isoFigId && figures) {
+        const i = figures.findIndex(f => f.figId === e.data.isoFigId);
+        if (i >= 0) setSubIdx(i);
+      }
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [figures]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") setIdx((v) => Math.min(v + 1, CHAPTERS.length - 1));
+      if (e.key === "ArrowRight") {
+        setSubIdx((sv) => {
+          const figs = CHAPTERS.find((c) => c.id === CHAPTERS[Math.min(idx + (sv >= (CHAPTERS[idx].figures?.length ?? 1) - 1 ? 1 : 0), CHAPTERS.length - 1)].id)?.figures;
+          return 0;
+        });
+        setIdx((v) => v);
+      }
       if (e.key === "ArrowLeft") setIdx((v) => Math.max(v - 1, 0));
     };
     window.addEventListener("keydown", onKey);
@@ -200,7 +305,7 @@ export default function ImpactViewer() {
               Observatorio independiente
             </p>
             <h1 className="truncate text-[15px] font-semibold">
-              Centro de datos CAR — edificios — Zaragoza
+              Centro de datos CAR — Zaragoza
             </h1>
           </div>
           <p className="hidden shrink-0 text-right text-[10px] leading-tight text-slate-500 sm:block">
@@ -239,7 +344,7 @@ export default function ImpactViewer() {
                   key={ch.figure}
                   src={ch.figure}
                   title={ch.title}
-                  className="h-[460px] w-full border-0 md:h-[540px]"
+                  className="h-[560px] w-full border-0 md:h-[660px]"
                   loading="lazy"
                 />
               ) : (
@@ -274,10 +379,10 @@ export default function ImpactViewer() {
             {/* datos */}
             <section className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4">
               <dl className="divide-y divide-slate-800/70">
-                {ch.data.map((d) => (
+                {(view.data ?? []).map((d) => (
                   <div key={d.k} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
                     <dt className="text-[11.5px] text-slate-500">{d.k}</dt>
-                    <dd className="flex shrink-0 items-center gap-1.5 text-right">
+                    <dd className="flex items-center gap-1.5 text-right min-w-0">
                       <span className="text-[12.5px] font-semibold tabular-nums text-slate-100">{d.v}</span>
                       {d.src && (
                         <span className={`rounded border px-1 text-[8.5px] uppercase tracking-wide ${SRC_TAG[d.src].cls}`}>
@@ -292,8 +397,8 @@ export default function ImpactViewer() {
 
             {/* impactos */}
             <section className="grid gap-5">
-              {ch.impacts.neg && <ImpactList items={ch.impacts.neg} kind="neg" />}
-              {ch.impacts.pos && <ImpactList items={ch.impacts.pos} kind="pos" />}
+              {view.impacts?.neg && <ImpactList items={view.impacts.neg} kind="neg" />}
+              {view.impacts?.pos && <ImpactList items={view.impacts.pos} kind="pos" />}
             </section>
           </aside>
         </div>
