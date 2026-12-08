@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "anatomy-figures": "^0.1.0",
     "d3-array": "^3.2.5",
     "d3-scale": "^4.0.3",
     "deck.gl": "^9.4.2",
