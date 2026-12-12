@@ -1,0 +1,11 @@
+{
+  "name": "aws-zaragoza-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix dashboard run dev",
+    "dev:3001": "npm --prefix dashboard run dev:3001",
+    "build": "npm --prefix dashboard run build",
+    "start": "npm --prefix dashboard run start"
+  }
+}
