@@ -493,7 +493,7 @@ const MAIN_FLOW: [number, number, number][] = [
 ];
 const MAIN_PATH = MAIN_FLOW.map((p, i) => `${i === 0 ? "M" : "L"} ${f(P(...p)[0])} ${f(P(...p)[1])}`).join(" ");
 
-export function WaterProcessFigure({
+export function WaterProcessFigureV1({
   currentId,
   onSelect,
 }: {

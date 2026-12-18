@@ -1,10 +1,10 @@
 import type { Chapter, Subsection } from "./types";
-import { chaptersTerritorio } from "./chapters-territorio";
+import { chaptersCampus } from "./chapters-campus";
 import { chaptersAgua } from "./chapters-agua";
 import { chaptersEnergia } from "./chapters-energia";
 
 export const CHAPTERS: Chapter[] = [
-  ...chaptersTerritorio,
+  ...chaptersCampus,
   ...chaptersAgua,
   ...chaptersEnergia,
 ].sort((a, b) => a.n.localeCompare(b.n));

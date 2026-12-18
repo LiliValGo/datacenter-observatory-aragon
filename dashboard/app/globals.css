@@ -925,7 +925,9 @@ a { color: inherit; }
 }
 
 /* ---------------- compact water overview (chapters 06-10) ---------------- */
-.water-overview-intro p:last-child { font-size: 16px; line-height: 1.78; }
+.water-title { margin-bottom: 22px; }
+.water-title h2 { margin: 0; }
+.water-figure { margin-bottom: 26px; }
 
 .water-cards {
   display: grid;
@@ -936,22 +938,14 @@ a { color: inherit; }
 .water-card {
   display: flex;
   flex-direction: column;
-  gap: 0;
   padding: 20px;
   border: 1px solid color-mix(in srgb, var(--card-accent) 32%, var(--line));
   border-radius: 16px;
   background: linear-gradient(165deg, color-mix(in srgb, var(--card-accent) 8%, var(--surface)), var(--surface));
 }
 .water-card-head { display: flex; align-items: center; gap: 10px; color: var(--card-accent); }
-.water-card-num {
-  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
-  padding: 4px 9px; border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--card-accent) 45%, var(--line));
-  background: color-mix(in srgb, var(--card-accent) 12%, var(--surface));
-}
 .water-card-head h3 { margin: 0; font-size: 19px; line-height: 1.25; color: var(--text); letter-spacing: -0.01em; }
-.water-card-sub { margin: 9px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--dim); }
-.water-card-intro { margin: 12px 0 14px; font-size: 14.5px; line-height: 1.68; color: var(--text); }
+.water-card-blurb { margin: 11px 0 15px; font-size: 14.5px; line-height: 1.7; color: var(--text); }
 .water-card-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
@@ -966,7 +960,6 @@ a { color: inherit; }
   background: var(--surface-2);
   min-width: 0;
 }
-.water-stat-n { font-size: 11.5px; font-weight: 700; color: var(--card-accent); font-variant-numeric: tabular-nums; }
 .water-stat-title { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 .water-stat-value { font-size: 14px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .water-card-highlights { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
@@ -978,21 +971,15 @@ a { color: inherit; }
   font-size: 12.5px; color: var(--muted);
 }
 .water-chip strong { color: var(--card-accent); font-variant-numeric: tabular-nums; }
-.water-card-more { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line-soft); }
-.water-card-more-btn {
-  width: 100%; padding: 9px 12px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--surface-2);
-  color: var(--card-accent); font-size: 13px; font-weight: 600; text-align: left;
-}
-.water-card-more-btn:hover { border-color: var(--card-accent); }
-.water-card-rows { margin-top: 10px; max-height: 420px; overflow-y: auto; }
+
+.water-card-rows { margin-top: 2px; }
 .water-card-row {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto;
-  gap: 9px; align-items: start;
-  padding: 9px 2px; border-bottom: 1px solid var(--line-soft);
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px; align-items: start;
+  padding: 12px 0; border-bottom: 1px solid var(--line-soft);
 }
-.water-card-glyph { color: var(--card-accent); padding-top: 2px; }
-.water-card-row-v { margin-top: 2px; font-size: 13.5px; font-weight: 600; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.water-card-row .data-glyph { color: var(--card-accent); }
+.water-card-row .data-v { font-size: 15px; }
 .water-card-row .data-ref { font-size: 11.5px; }
 
 .water-impacts {
@@ -1004,18 +991,28 @@ a { color: inherit; }
 }
 .water-impacts h3 { margin: 0 0 16px; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
 .water-impact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
-.water-impact-grid h4 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+.water-impacts-lead { margin: -4px 0 20px; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+.water-impact-grid h4 { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
 .water-impact-grid h4.pos { color: var(--pos); }
 .water-impact-grid h4.neg { color: var(--neg); }
-.water-impact-grid ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
-.water-impact-grid li {
-  display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 10px;
-  font-size: 14px; line-height: 1.6; color: var(--text);
+.axis-list { display: grid; gap: 10px; }
+.axis-impact {
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--pos);
+  border-radius: 12px;
+  background: var(--surface-2);
 }
-.water-impact-grid li::before { content: ""; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: var(--pos); }
-.water-impact-grid div:nth-child(2) li::before { background: var(--neg); }
-
-.water-figure { margin-bottom: 24px; }
+.axis-impact.neg { border-left-color: var(--neg); }
+.axis-badge {
+  display: inline-block; padding: 2px 8px; margin-bottom: 7px;
+  border: 1px solid var(--line); border-radius: 99px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.axis-impact h5 { margin: 0 0 5px; font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.axis-text { margin: 0 0 7px; font-size: 14px; line-height: 1.6; color: var(--text); }
+.axis-basis { margin: 0; font-size: 12.5px; line-height: 1.58; color: var(--dim); }
 
 @media (max-width: 1180px) {
   .water-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1025,3 +1022,76 @@ a { color: inherit; }
   .water-card { padding: 16px; }
   .water-impacts { padding: 16px; }
 }
+/* ---------------- click-through from figure pieces to cards ---------------- */
+.water-card { scroll-margin-top: 24px; }
+.water-card.selected {
+  border-color: var(--card-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--card-accent) 35%, transparent), 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+.wm-deco { cursor: pointer; transition: filter 0.2s; }
+.wm-deco:hover { filter: brightness(1.3) drop-shadow(0 0 7px var(--accent)); }
+
+/* ---------------- energy figure (dynamic element: electricity) ---------------- */
+.em-flow {
+  fill: none; stroke-linecap: round; stroke-dasharray: 6 15;
+  animation: em-flow 1.5s linear infinite;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.em-flow.renovable { stroke-dasharray: 3 12; }
+@keyframes em-flow { to { stroke-dashoffset: -42; } }
+.em-main-flow { fill: none; stroke: rgba(251, 191, 36, 0.14); stroke-width: 1.5; stroke-dasharray: 2 8; pointer-events: none; }
+.em-bolt { fill: #fbbf24; filter: drop-shadow(0 0 6px #fbbf24); }
+.em-bolt-g { pointer-events: none; }
+.em-pulse { animation: em-pulse 2.8s ease-in-out infinite; }
+@keyframes em-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px var(--accent)); }
+  50% { filter: brightness(1.3) drop-shadow(0 0 12px var(--accent)); }
+}
+.em-solar { fill: #12395a; stroke: #3b7fb5; stroke-width: 0.7; }
+.em-static-water { fill: #1b4a68; stroke: #4aa3d0; stroke-width: 0.8; opacity: 0.86; }
+.em-road { fill: #0f1924; stroke: #1d2b3c; stroke-width: 0.7; }
+.em-deco { pointer-events: none; }
+.em-gen { fill: #5a4320; stroke: #8a6a32; stroke-width: 0.7; }
+.em-gen-side { fill: #463319; stroke: #8a6a32; stroke-width: 0.7; }
+.em-gen-top { fill: #6d5226; stroke: #8a6a32; stroke-width: 0.7; }
+.water-card { scroll-margin-top: 24px; }
+.em-cap { fill: none; stroke: #6d8aa8; stroke-width: 1.6; }
+.em-cap-inner { fill: none; stroke: #48627d; stroke-width: 1; }
+.em-emblem { fill: var(--accent); stroke: color-mix(in srgb, var(--accent) 65%, #ffffff); stroke-width: 0.8; }
+
+/* ---------------- campus figure (dynamic element: data) ---------------- */
+.cp-flow {
+  fill: none; stroke-linecap: round; stroke-dasharray: 6 15;
+  animation: cp-flow 1.5s linear infinite;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.cp-flow.aire { stroke-dasharray: 3 12; }
+@keyframes cp-flow { to { stroke-dashoffset: -42; } }
+.cp-main-flow { fill: none; stroke: rgba(167, 139, 250, 0.15); stroke-width: 1.5; stroke-dasharray: 2 8; pointer-events: none; }
+.cp-packet { fill: #c4b5fd; filter: drop-shadow(0 0 6px #a78bfa); }
+.cp-packet-g { pointer-events: none; }
+.cp-deco { pointer-events: none; }
+.cp-pulse { animation: cp-pulse 2.8s ease-in-out infinite; }
+@keyframes cp-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px var(--accent)); }
+  50% { filter: brightness(1.3) drop-shadow(0 0 12px var(--accent)); }
+}
+.cp-cap { fill: none; stroke: #6d8aa8; stroke-width: 1.6; }
+.cp-cap-inner { fill: none; stroke: #48627d; stroke-width: 1; }
+.cp-solar { fill: #12395a; stroke: #3b7fb5; stroke-width: 0.7; }
+.cp-static-water { fill: #1b4a68; stroke: #4aa3d0; stroke-width: 0.8; opacity: 0.86; }
+.cp-road { fill: #0f1924; stroke: #1d2b3c; stroke-width: 0.7; }
+.cp-parking { fill: #14202e; stroke: #2b3f55; stroke-width: 0.8; }
+.cp-bay { fill: none; stroke: #3b5068; stroke-width: 0.7; }
+.cp-window { fill: none; stroke: #7d9ab6; stroke-width: 1.1; }
+.cp-rack-slot { fill: none; stroke: #dce8f6; stroke-width: 0.6; opacity: 0.65; }
+.cp-gen { fill: #5a4320; stroke: #8a6a32; stroke-width: 0.7; }
+.cp-gen-side { fill: #463319; stroke: #8a6a32; stroke-width: 0.7; }
+.cp-gen-top { fill: #6d5226; stroke: #8a6a32; stroke-width: 0.7; }
+.cp-roof { fill: #162436; stroke: #3b5068; stroke-width: 0.7; }
+.cp-roof { fill: #162436; stroke: #3b5068; stroke-width: 0.7; }
+.cp-hall-glow { filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.3)); }
+.cp-ember { fill: #fbbf24; opacity: 0.7; }
+.cp-gable { fill: none; stroke: #8fb6d9; stroke-width: 0.8; opacity: 0.6; }
+.wpf-caption { justify-content: flex-end; }
+.result-source { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--dim); }
