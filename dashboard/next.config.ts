@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: !isExport,
   distDir: process.env.NEXT_DIST_DIR || ".next",
   output: isExport ? "export" : undefined,
+  basePath: isExport ? "/datacenter-observatory-aragon" : undefined,
 };
 
 export default nextConfig;
