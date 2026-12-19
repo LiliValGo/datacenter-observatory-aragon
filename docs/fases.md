@@ -1,24 +1,52 @@
-# Plan por fases
+# Estado del proyecto: etapa productiva
 
-| Fase | Nombre | Alcance | Estado | Criterio de cierre |
-|---|---|---|---|---|
-| **F0** | Cimientos | repo, AGENTS.md, bitácora, esqueleto IaC, budget alarm | 🔄 en curso | `terraform plan` sin errores + repo inicial commiteado |
-| **F1** | Ingesta pública | conectores bronze: ESIOS, AEMET, SAIH-CHE, INE/Aragón Open Data, Sentinel-2 | ⬜ | 5 conectores con test + backfill mínimo en S3 |
-| **F2** | Transformación | Glue Catalog + Athena + dbt (silver/gold) + indicadores PUE/WUE/carbono/agua/socio | ⬜ | tablas gold + tests dbt verdes |
-| **F3** | Expedientes | parsing de documentación administrativa (INAGA/DGA/Ayto./CHE), tracker de condiciones AAI | ⬜ | expediente 500301/02/2024/12133 indexado y consultable |
-| **F4** | Dashboard | Next.js + MapLibre + Recharts; módulos: energía, agua, suelo, socio, cumplimiento, simulador | ⬜ | demo pública desplegada (Amplify/CloudFront) |
-| **F5** | Estudio | informe EsIA digital generado desde gold + metodología + matrices | ⬜ | informe v1 publicado (web + PDF) |
-| **F6** | Productivo | CI/CD, monitoreo de coste/calidad de datos, dominio, artigo de divulgación | ⬜ | pipeline verde + README con costes reales |
+El dashboard está **publicado y en producción**. No hay pipeline de datos en AWS ni fases
+pendientes de ingesta/transformación: el producto final es una web estática con tres
+capítulos, figureado con las convenciones de `/anatomy`, alojada en GitHub Pages.
 
-## Dependencias
+## Estado actual
 
-- F1 no requiere AWS (corre local contra APIs); F2 requiere F0+F1.
-- F3 es paralela a F1–F2 (depende de la documentación administrativa obtenida).
-- F4 puede empezar con datos F1 parciales (mock de gold).
-- F5 cierra con F2–F3; F6 al final.
+| Elemento | Estado |
+|---|---|
+| Dashboard (3 capítulos: Campus, Agua, Energía) | ✅ productivo |
+| Figuras isométricas dinámicas (dato / agua / energía) | ✅ productivo |
+| Tarjetas con narrativa causal, glosario y datos trazados | ✅ productivo |
+| Impactos por eje con fundamento y página | ✅ productivo |
+| Buscador que dirige a la fuente, convenciones, enlaces profundos | ✅ productivo |
+| CI/CD: push a `main` → build → rama `gh-pages` → GitHub Pages | ✅ activo |
+| Servicios AWS (S3, Glue, Athena, Lambda, Budgets, Amplify…) | ❌ no utilizados, descartados |
+| Conectores a APIs externas / capas adicionales de fuentes | ❌ no añadidos |
 
-## Nota de orquestación
+**URL:** https://lilivalgo.github.io/datacenter-observatory-aragon/
 
-F1 es la fase ideal para orquestador multi-agente: 5 conectores independientes,
-cada uno con spec propio, ejecutables en paralelo por workers distintos con
-revisión cruzada. Ver `AGENTS.md` § Roles.
+## Historial de construcción
+
+| Hito | Resultado |
+|---|---|
+| Concepción del estudio y diseño inicial (2026-11-28) | objeto del estudio, expediente INAGA `500301/02/2024/12133`, cifras clave; registrado en `bitacora.md` |
+| Extracción y validación de fuentes | `docs/extracted/` + módulos 01–07 de validación, `dataset.json`, `campos.json` |
+| Figuras iso‑glow y esquemas por capítulo | primeras versiones embebidas en el dashboard |
+| Figura única y dinámica del agua | `waterProcessFigureV2.tsx` (v1 conservada como copia) |
+| Vista compacta: título → figura → tarjetas → impactos | patrón aplicado a agua y energía, con glosario de siglas |
+| Figura y capítulo de energía | `energyProcessFigure.tsx`, capítulo 11 → 03 |
+| Figura y capítulo de campus | `campusProcessFigure.tsx`, 7 naves, capítulo 01 |
+| Reordenación y limpieza | 3 capítulos, cabecera con definición de CAR, convenciones actualizadas |
+| Buscador → fuente | cada resultado muestra dato + `ref` y resalta su tarjeta |
+| Publicación | export estático con `basePath`, rama `gh-pages`, workflow de GitHub Actions |
+
+## Cierre del plan anterior
+
+El plan F0–F6 de `docs/fases.md` (versión anterior a este cambio) describía una
+arquitectura serverless medallion sobre AWS (S3/Glue/Athena/dbt/Lambda), un presupuesto
+de 5 USD/mes y fases de ingesta, transformación y dashboard en Amplify/CloudFront. Ese
+plan **queda archivado**: el proyecto se resolvió íntegramente con documentación pública
+versionada, una app Next.js estática y hosting gratuito en GitHub Pages. `AGENTS.md`
+recoge los guardrails vigentes y `specs/f1-conector-esios.md` está marcado como archivado.
+
+## Operación
+
+- Cualquier cambio en `main` dispara `.github/workflows/deploy.yml` y republica el sitio.
+- Verificación local: `cd dashboard && npx tsc --noEmit` y
+  `NEXT_DIST_DIR=.next-verify npm run build`.
+- Desarrollo: `npm run dev:3001` (puerto 3001 con `distDir` propio).
+- Coste de operación: 0 USD.

@@ -1,24 +1,34 @@
 # Registro de fuentes de datos
 
-Toda fuente usada en el proyecto se registra aquí ANTES de implementar su conector.
-Campos: id, fuente, qué da, licencia/términos, acceso, frecuencia, costo AWS, estado.
+Registro de las fuentes **efectivamente utilizadas** en el dashboard productivo.
+Campos: id, fuente, qué aporta, acceso, licencia/términos, ubicación en el repo, estado.
 
-| id | Fuente | Qué aporta | Acceso | Licencia | Frecuencia | Estado |
-|---|---|---|---|---|---|---|
-| `esios` | Red Eléctrica (API ESIOS) | Demanda eléctrica Aragón, mix generación, intensidad CO₂ | API pública con token gratuito | Datos abiertos REE | horaria | ⬜ |
-| `saih_che` | SAIH Confederación Hidrográfica del Ebro | Caudales, embalses, Canal Imperial | Web/descargas públicas | Abierta (verificar) | 10–15 min | ⬜ |
-| `aemet` | AEMET OpenData | Temperatura, precipitación, índices sequía (SPI) | API con API key gratuita | Abierta con atribución | diaria | ⬜ |
-| `ine` | INE | Paro, población, afiliaciones, PIB | Descargas + API | Abierta | mensual/anual | ⬜ |
-| `aragon_od` | Aragón Open Data | Datasets autonómicos (energía, empleo, expedientes) | API/descargas | Abierta | variable | ⬜ |
-| `sentinel2` | Copernicus Sentinel-2 (Open Data en S3, Earth Search) | NDVI / cambio de uso de suelo Acampo Arpal | bucket público (AWS Open Data) | Libre (Copernicus) | ~quincenal | ⬜ |
-| `corine` | CORINE Land Cover | Cambio de uso del suelo 2018→ | Descarga | Libre con atribución | anual | ⬜ |
-| `inaga_docs` | Expedientes INAGA (BOA/INAREIA) | AAI, EsIA, condiciones, consumos autorizados | BOA público + solicitud de acceso administrativa | Documento administrativo | puntual | ⬜ por solicitar |
-| `piga_diga` | DGA — PIGA/DIGA | Planos del ámbito, compromisos inversión/empleo | BOA público + solicitud de acceso administrativa | Documento administrativo | puntual | ⬜ por solicitar |
-| `ayto_zgz` | Ayuntamiento Zaragoza | Licencias, urbanización | Solicitud de acceso administrativa | Documento administrativo | puntual | ⬜ por solicitar |
-| `che_concesiones` | CHE | Concesiones agua, vertidos, volúmenes máximos | Solicitud de acceso administrativa | Documento administrativo | puntual | ⬜ por solicitar |
+| id | Fuente | Qué aporta | Acceso | Ubicación | Estado |
+|---|---|---|---|---|---|
+| `inaga_aai` | Resolución INAGA de 10/07/2026 (DIA + AAI, 84 págs.) | Denominación CAR (ZAZ102), condicionado, consumos, vertidos, emisiones, ruido, residuos, biodiversidad | BOA público | `docs/extracted/resolucion_inaga_aai_car_2026-07-10.md` | ✅ usada |
+| `piga` | Orden FOM/1040/2025, PIGA «Ampliación Región AWS Zaragoza» | Ámbito, parcelación, cesiones, convenios, superficies | BOA nº 163 | `docs/extracted/orden_piga_ampliacion_aws_2025-08-22.md` | ✅ usada |
+| `boa_143` | Anuncio BOA nº 143 de 27/07/2026 | Publicación de la resolución, CSV, expediente | BOA público | `docs/extracted/anuncio_boa_143_2026-07-27.md` | ✅ usada |
+| `catalogo` | Catálogo de visualización | Inventario de cifras y Referencias de página | Derivado del corpus | `docs/extracted/catalogo_visualizacion.md` | ✅ usada |
+| `validacion` | Módulos 01–07 de validación | Ficha técnica, infraestructuras, consumos/emisiones, biodiversidad/suelo, empleo, condiciones AAI, PIGA extra | Derivado del corpus | `docs/extracted/validacion/*.md` | ✅ usada |
+| `dataset` | Dataset trazado del dashboard | Registros con fuente y página por cifra | Derivado del corpus | `dashboard/app/data/dataset.json` | ✅ usada |
+| `campos` | Campos de infraestructura 3D | Superficies y alturas estimadas por edificio | Derivado del corpus | `dashboard/app/data/campos.json` | ✅ usada (marcado `[est]`) |
+| `imagen_campus` | Imagen ilustrativa «CAR Data Center Campus» | 7 naves A–G, interior, perímetro, infraestructura común, datos clave | Referencia visual aportada | Figuras y tarjetas del capítulo 01 | ✅ usada |
+
+## Alcance de las fuentes
+
+**No se añadieron capas adicionales de otras fuentes**: no hay conectores a APIs (ESIOS,
+AEMET, SAIH-CHE, INE, Aragón Open Data, Sentinel-2, CORINE), ni zonas bronze/silver/gold,
+ni servicios de ingesta o transformación en AWS. Las fuentes planificadas en la versión
+anterior de este registro (`esios`, `aemet`, `ine`, `sentinel2`, `corine`, `che_concesiones`,
+`ayto_zgz`, …) **no se implementaron** y no forman parte del producto.
+
+El contenido del dashboard sale de los módulos versionados `dashboard/app/data/chapters-*.ts`
+(`chapters-campus.ts`, `chapters-agua.ts`, `chapters-energia.ts` y `chapters-territorio.ts`
+como fuente de trazabilidad, fuera de navegación), construidos a partir del corpus anterior.
 
 ## Reglas de citación en el dashboard
 
-Cada indicador mostrado lleva: fuente, fecha de consulta y URL (o referencia al
-expediente administrativo). Datos de prensa solo se usan si no existe fuente
-primaria, y se etiquetan como "reportado por [medio], fecha".
+Cada dato mostrado lleva una etiqueta de procedencia —`AAI oficial`, `est. / derivado` o
+`pendiente`— y, cuando aplica, la Referencia de página (`AAI pág. 45`, `DOC-A p.41`,
+`DOC-B pp.17, 107`, etc.). Las discrepancias y los valores derivados se declaran como
+tales. Los documentos crudos de `docs/extracted/` son inmutables (append-only).

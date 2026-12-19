@@ -14,26 +14,31 @@ Cualquier agente (humano o IA) DEBE seguir estas reglas.
 4. **Prohibido**: secretos/credenciales en código, `git push --force`, commits a
    `main` sin revisión, instalar dependencias no justificadas en el spec.
 
-## Guardrails de coste (crítico)
+## Guardrails de despliegue y coste (productivo)
 
-- Nada de Glue ETL jobs, SageMaker, Redshift, RDS, ECS 24/7, OpenSearch.
-- Athena: siempre Parquet + particiones; ninguna query que escanee > 100 MB sin
-  justificación en el spec.
-- Toda creación de recursos AWS pasa por `infra/` (Terraform) — nunca por consola.
-- AWS Budgets con alarma a 5 USD es el primer módulo que se despliega (F0).
+- El proyecto está en **etapa productiva**: web estática en GitHub Pages
+  (https://lilivalgo.github.io/datacenter-observatory-aragon/), sin servicios AWS.
+  No crear recursos en la nube (S3, Glue, Athena, Lambda, Budgets, Amplify…).
+- Publicación: push a `main` dispara `.github/workflows/deploy.yml`, que construye el
+  export estático y lo publica en la rama `gh-pages`. No publicar a mano salvo necesidad.
+- Mantener `basePath: /datacenter-observatory-aragon` en el build de exportación y el
+  archivo `.nojekyll`; sin ellos el sitio no carga CSS ni chunks.
+- No añadir capas de datos de otras fuentes ni conectores a APIs externas sin un spec
+  aprobado: las fuentes son solo las registradas en `docs/datos/fuentes.md`.
+- Coste objetivo: 0 USD (GitHub Pages + Actions en repo público).
 
 ## Roles sugeridos (orquestación multi-modelo)
 
 | Rol | Responsabilidad | Perfil de modelo |
 |---|---|---|
 | Planner | descompone fases en specs, revisa coherencia | modelo fuerte (Kimi K3.1 Pro / GLM 5.3 / DeepSeek V4 Pro) |
-| Worker | implementa un spec (conector, módulo Terraform, componente UI) | modelo medio (Qwen 3.6 / Gemma 4 / Hunyuan 4) |
+| Worker | implementa un spec (componente UI, módulo de datos, documentación) | modelo medio (Qwen 3.6 / Gemma 4 / Hunyuan 4) |
 | Reviewer | revisa PR: corrección, coste, seguridad, estilo | modelo fuerte, distinto del worker que escribió el código |
-| Human | aprueba specs, fusiona a main, opera AWS | la autora |
+| Human | aprueba specs, fusiona a main, supervisa el despliegue | la autora |
 
 ## Convenciones
 
 - Documentación en **español**; código, nombres de variables y commits en **inglés**.
-- Python ≥ 3.11 con `ruff`; TypeScript con `biome` o `eslint`; Terraform con `fmt` + `validate`.
+- TypeScript con `biome` o `eslint`; `npx tsc --noEmit` antes de cada entrega.
 - Toda fuente de datos se registra en `docs/datos/fuentes.md` antes de usarse.
-- Los datos crudos nunca se modifican: bronze es inmutable (append-only).
+- Los documentos crudos de `docs/extracted/` nunca se modifican (inmutables, append-only).

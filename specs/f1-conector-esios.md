@@ -1,3 +1,7 @@
+> **ARCHIVADO (2026-12-19)** — Spec del plan F1 de ingesta sobre AWS, nunca ejecutado.
+> El proyecto se publicó en GitHub Pages sin servicios AWS ni capas de fuentes externas.
+> Ver `docs/fases.md` y `docs/datos/fuentes.md`.
+
 # Spec — F1: Conector ESIOS (Red Eléctrica)
 
 - **Fase:** F1

@@ -1,6 +1,10 @@
 # Bitácora de decisiones
 
-Traza de las decisiones tomadas durante la concepción del proyecto.
+Traza de las decisiones tomadas durante la concepción y construcción del proyecto.
+
+> Las entradas de concepción (2026-11-28) describen el plan inicial con arquitectura AWS;
+> la decisión de cierre (2026-12-19) documenta el estado productivo real, que deja ese
+> plan archivado. Ver `docs/fases.md`.
 
 ## 2026-11-28 — Sesión de concepción
 
@@ -28,3 +32,25 @@ Traza de las decisiones tomadas durante la concepción del proyecto.
      planner/worker/reviewer según `AGENTS.md`.
 - **Pendientes**: geojson del polígono vía visor INFOSIG; parcelas catastro;
   confirmar centroide (~41.61 N, 0.76 O) con geometría oficial.
+
+## 2026-12-19 — Cierre: etapa productiva
+
+- **Estado**: el dashboard queda publicado y en producción en
+  https://lilivalgo.github.io/datacenter-observatory-aragon/ (GitHub Pages, repo público).
+- **Decisión de hosting**: no se despliega nada en AWS. Se descarta la arquitectura
+  serverless medallion de la sesión de concepción (S3 bronze/silver/gold, Glue, Athena,
+  dbt en Lambda, Step Functions, EventBridge, Budgets, Amplify/CloudFront). La app es una
+  exportación estática de Next.js 16 servida desde la rama `gh-pages`.
+- **Despliegue**: `.github/workflows/deploy.yml` construye con `NEXT_OUTPUT=export` y publica
+  en `gh-pages` en cada push a `main`; `basePath: /datacenter-observatory-aragon` y
+  `.nojekyll` para que carguen CSS y chunks bajo el subpath de Pages. Coste: 0 USD.
+- **Fuentes**: no se añadieron capas de otras fuentes ni conectores a APIs externas; solo
+  documentación administrativa pública (Resolución INAGA 10/07/2026, PIGA/Orden
+  FOM/1040/2025, BOA nº 143, catálogo y validaciones), sus derivados `dataset.json`/
+  `campos.json` y la imagen ilustrativa del campus. Los specs de ingesta (p. ej.
+  `specs/f1-conector-esios.md`) y el plan F0–F6 quedan archivados, no ejecutados.
+- **Producto final**: 3 capítulos (01 Campus · Centro de datos CAR (ZAZ102), 02 Agua,
+  03 Energía), cada uno con una figura isométrica dinámica siguiendo `/anatomy`, tarjetas
+  con narrativa causal y glosario de siglas, y 12 impactos por eje con fundamento y página.
+- **Documentación ajustada**: `README.md`, `docs/arquitectura.md`, `docs/fases.md`,
+  `docs/datos/fuentes.md` y `AGENTS.md` reflejan el estado productivo sin servicios AWS.
