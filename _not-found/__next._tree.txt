@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/3tm2lwlt418ft.css","style"]
+:HL["/datacenter-observatory-aragon/_next/static/chunks/3tm2lwlt418ft.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"6V_w53T_K94L0H0DVSlLb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"LR77yDxqpUn_X0bCg3V8f","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
