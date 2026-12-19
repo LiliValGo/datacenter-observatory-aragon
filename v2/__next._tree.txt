@@ -3,4 +3,4 @@
 :HL["/datacenter-observatory-aragon/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"v2","h":96,"c":"$Q2"}]]
-0:{"b":"LR77yDxqpUn_X0bCg3V8f","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"i3Lq3C7s6Qv-8vnRVZTNh","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
